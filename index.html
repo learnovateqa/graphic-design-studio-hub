@@ -10,7 +10,7 @@
 ║                                                                      ║
 ║    EDIT 1   Course information, instructor details, class schedule   ║
 ║    EDIT 2   Announcements                                            ║
-║    EDIT 3   Submission service (Google Form or email)                ║
+║    EDIT 3   Google Sheet class record, and email submissions         ║
 ║    EDIT 4   Assignment descriptions and DEADLINES                    ║
 ║    EDIT 5   The 12 lessons                                           ║
 ║    EDIT 6   Assessment questions                                     ║
@@ -34,10 +34,10 @@
 ║  and use the relative path "images/photo.jpg" (no leading slash).    ║
 ║                                                                      ║
 ║  WHAT GITHUB PAGES CANNOT DO                                         ║
-║  It is static hosting. There are no student accounts, no shared      ║
-║  database, no stored assignment files, no cross-device progress and  ║
-║  no instructor login. Student work reaches you only through the      ║
-║  external service set in EDIT 3.                                     ║
+║  It is static hosting and stores nothing itself. Student accounts,   ║
+║  saved work and the Teacher Portal need the Google Sheet class record║
+║  (EDIT 3 and apps-script/SETUP-GUIDE.md). Until it is connected, the ║
+║  site runs in preview and keeps progress in each browser only.       ║
 ╚══════════════════════════════════════════════════════════════════════╝
 -->
 <head>
@@ -126,12 +126,35 @@
   }
   .pop{position:absolute;right:16px;top:calc(100% + 10px);width:min(300px,calc(100vw - 32px));background:#fff;color:var(--navy);border-radius:20px;box-shadow:var(--shadow-lg);padding:20px}
 
-  /* ---------- registration ---------- */
-  #register{min-height:100dvh;display:grid;place-items:center;padding:32px 20px;position:relative;overflow:hidden;background:radial-gradient(60% 70% at 88% 12%,rgba(56,217,230,.6),transparent 65%),radial-gradient(70% 80% at 8% 92%,rgba(255,79,163,.85),transparent 62%),linear-gradient(130deg,#4b2fd0,var(--violet))}
-  .reg-card{position:relative;display:grid;grid-template-columns:1.05fr 1fr;width:min(1000px,100%);border-radius:34px;overflow:hidden;background:rgba(255,255,255,.93);backdrop-filter:blur(20px);box-shadow:0 50px 90px -30px rgba(23,20,59,.7)}
-  .reg-art{position:relative;background:var(--navy);min-height:200px;overflow:hidden}
-  .reg-art svg{position:absolute;inset:0;width:100%;height:100%}
-  @media (max-width:800px){.reg-card{grid-template-columns:1fr}.reg-art{min-height:130px}}
+  /* ---------- opening screen ---------- */
+  #gate,#teach{min-height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+  #gate main,#teach main{flex:1;min-height:0;padding-top:28px;padding-bottom:40px}
+  #gate .nav,#teach .nav{position:sticky;top:0}
+  #gate .home-hero{min-height:min(720px,calc(100dvh - 210px))}
+  .gate-card{background:#fff;color:var(--navy);border-radius:26px;padding:clamp(20px,2.6vw,34px);width:100%;animation:page .4s cubic-bezier(.2,.8,.2,1);box-shadow:0 30px 60px -30px #000}
+  .gate-card :focus-visible{outline-color:var(--violet)}
+  .home-hero.form-open h1{font-size:clamp(28px,3.1vw,42px)}
+  .home-hero.form-open{align-items:start}
+
+  /* ---------- interactive artboard ---------- */
+  .board{display:grid;gap:10px}
+  .shp{cursor:grab;touch-action:none;outline:0}
+  .shp:active{cursor:grabbing}
+  .shp:hover{filter:brightness(1.07)}
+  .shp-in{transform-box:fill-box;transform-origin:center;animation:popIn .6s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes popIn{from{transform:scale(.2) rotate(-25deg);opacity:0}}
+  .bounce{animation:bounce 1.1s cubic-bezier(.4,0,.9,.6) infinite alternate}
+  @keyframes bounce{to{transform:translateY(58px)}}
+  .float-s{animation:float 4s ease-in-out infinite alternate}
+  .playhead{animation:ph 4s linear infinite}
+  @keyframes ph{to{transform:translateX(320px)}}
+  .bd-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px}
+  .bd-dots{display:flex;gap:4px}
+  .bd-dots button{width:40px;height:40px;border:0;background:none;padding:6px;border-radius:12px}
+  .bd-dots button::before{content:"";display:block;height:100%;border-radius:8px;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1.5px rgba(255,255,255,.45);transition:transform .2s}
+  .bd-dots button:hover::before{transform:scale(1.1)}
+  .bd-dots button[aria-pressed=true]::before{box-shadow:0 0 0 2px var(--navy),0 0 0 4.5px var(--gold)}
+  .bd-help{font-size:14px;color:#cfc9f3}
   .field{display:grid;gap:6px;min-width:0}
   .field>label,.lab{font-weight:700;font-size:14px}
   .input{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:16px;transition:border-color .2s,box-shadow .2s}
@@ -175,7 +198,7 @@
   @media (max-width:900px){.home-hero{grid-template-columns:1fr;border-radius:26px}}
   .artboard{width:100%;height:auto;overflow:visible}
   .cursor-g{animation:cursor 14s ease-in-out infinite}
-  @keyframes cursor{0%,100%{transform:translate(0,0)}25%{transform:translate(-120px,-70px)}50%{transform:translate(-210px,40px)}75%{transform:translate(-60px,70px)}}
+  @keyframes cursor{0%,100%{transform:translate(0,0)}25%{transform:translate(-120px,-70px)}50%{transform:translate(-210px,8px)}75%{transform:translate(-60px,14px)}}
   .spin-slow{transform-box:fill-box;transform-origin:center;animation:spin 26s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   .curve{stroke-dasharray:640;animation:draw 7s ease-in-out infinite alternate}
@@ -318,7 +341,7 @@
 @media print{
   @page{margin:16mm}
   html,body{background:#fff!important;font-size:11pt;overflow:visible}
-  .nav,footer,.decor,.toast,.no-print,.tabs,dialog,.hero-art,#register,.skip{display:none!important}
+  .nav,footer,.decor,.toast,.no-print,.tabs,dialog,.hero-art,#gate,#teach,.skip{display:none!important}
   main{padding:0;min-height:0}
   .hero{box-shadow:none;display:block;margin-bottom:12pt;background:none!important;color:#000!important}
   .hero-text{padding:0}
@@ -358,26 +381,19 @@
 <body>
 <noscript><p style="padding:40px">Graphic Design Studio Hub needs JavaScript. Please turn it on in your browser settings and reload the page.</p></noscript>
 
-<!-- ================= REGISTRATION ================= -->
-<section id="register" aria-labelledby="regTitle" hidden>
-  <div class="reg-card">
-    <div class="reg-art" id="regArt" aria-hidden="true"></div>
-    <form id="regForm" class="grid gap-4 p-6 sm:p-10" novalidate>
-      <div>
-        <h1 id="regTitle" class="text-[28px] sm:text-[34px]">Welcome to Graphic Design Studio Hub!</h1>
-        <p class="mt-2 text-muted">Tell us who you are, then step into the studio.</p>
-      </div>
-      <div class="field"><label for="rName">Student Full Name</label>
-        <input class="input" id="rName" autocomplete="name" maxlength="80" aria-describedby="eName"><span class="err" id="eName" role="alert"></span></div>
-      <div class="field"><label for="rEmail">Email Address</label>
-        <input class="input" id="rEmail" type="email" autocomplete="email" maxlength="120" aria-describedby="eEmail"><span class="err" id="eEmail" role="alert"></span></div>
-      <div class="field"><label for="rBatch">Batch / Section</label>
-        <input class="input" id="rBatch" maxlength="60" placeholder="e.g. Batch 1 or Section A" aria-describedby="eBatch"><span class="err" id="eBatch" role="alert"></span></div>
-      <button class="btn mt-1"><i class="fa-solid fa-door-open" aria-hidden="true"></i>Enter the studio</button>
-      <p class="hint"><strong>This is not a permanent account.</strong> Your details stay in this browser tab (sessionStorage) and are cleared when you close it, so you'll register again next time. Use the same email each time to see your saved progress on this device.</p>
-    </form>
-  </div>
-</section>
+<!-- ================= OPENING SCREEN (sign in and register) ================= -->
+<div id="gate" hidden>
+  <header class="nav on-dark"><div class="wrap"><a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 20A18 18 0 0 1 20 2v18z" fill="#FF4FA3"/><circle cx="30" cy="11" r="8.5" fill="#FFC857"/><path d="M2 38V20h18z" fill="#38D9E6"/><path d="M20 20h18a18 18 0 0 1-18 18z" fill="#7957FF"/></svg><span>Graphic Design<br>Studio Hub</span></a>
+    <span class="hidden gap-2 sm:flex" id="gateNav"></span></div></header>
+  <main class="wrap"><div class="home-hero on-dark" id="gateHero"><div class="grid gap-5 justify-items-start" id="gateText"></div><div id="gateArt"></div></div></main>
+  <footer class="on-dark"><div class="wrap flex flex-wrap items-center justify-between gap-3 py-5"><p class="font-medium">Design and Coded by Ms. Maria • Graphic Design Studio Hub</p><a class="underline" href="#teacher">Teacher portal</a></div></footer>
+</div>
+
+<!-- ================= TEACHER PORTAL ================= -->
+<div id="teach" hidden>
+  <header class="nav on-dark"><div class="wrap"><a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 20A18 18 0 0 1 20 2v18z" fill="#FF4FA3"/><circle cx="30" cy="11" r="8.5" fill="#FFC857"/><path d="M2 38V20h18z" fill="#38D9E6"/><path d="M20 20h18a18 18 0 0 1-18 18z" fill="#7957FF"/></svg><span>Graphic Design<br>Studio Hub</span></a><a class="btn sm glass" href="#home"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>Student site</a></div></header>
+  <main class="wrap" id="teachMain"></main>
+</div>
 
 <!-- ================= APP ================= -->
 <div id="app" hidden>
@@ -418,6 +434,7 @@
       <p class="font-medium">Design and Coded by Ms. Maria • Graphic Design Studio Hub</p>
       <div class="flex flex-wrap gap-3">
         <a class="btn glass" href="#instructor"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>About the instructor</a>
+        <a class="btn glass" href="#teacher"><i class="fa-solid fa-lock" aria-hidden="true"></i>Teacher portal</a>
         <button class="btn gold" data-act="guideDialog"><i class="fa-solid fa-print" aria-hidden="true"></i>Print Study Guide</button>
       </div>
     </div>
@@ -467,7 +484,7 @@ const COURSE = {
     "Each session has a short knowledge check you can retake at any time.",
     "The Quick Check Quiz has a 15-minute limit. The Final Assessment has a 30-minute limit.",
     "The target score is 75%. Read the explanations, review, and try again if you miss it.",
-    "After grading, use the email button so that your result reaches Ms. Maria."
+    "After grading, check that your result was sent to Ms. Maria."
   ],
   finalProject: [
     "A portfolio of 5 to 8 of your best pieces from the course.",
@@ -487,8 +504,14 @@ const ANNOUNCEMENTS = [
   { label: "Submissions", title: "Check your Google Drive sharing", text: "Set your project files to \"Anyone with the link: Viewer\" before you submit." }
 ];
 
-/* ───────────── EDIT 3: SUBMISSION SERVICE ─────────────
-   Quiz results and assignments are emailed to you by FormSubmit (formsubmit.co).
+/* ───────────── EDIT 3: CLASS RECORD (GOOGLE SHEET) AND SUBMISSION SERVICE ─────────────
+   classRecordUrl connects this site to your own Google Sheet, like CNA StudySphere.
+   Follow apps-script/SETUP-GUIDE.md, then paste the web app address (it ends in /exec)
+   between the quotes. Registration, sign-in, progress, quiz results and assignments
+   are then saved in the Sheet, and the Teacher Portal works.
+
+   WHILE IT IS EMPTY the site runs in preview: nothing is saved centrally, and
+   quiz results and assignments are emailed to you by FormSubmit (formsubmit.co).
    FIRST USE: FormSubmit emails you an activation link. Click it once, or nothing arrives.
    PRIVACY: this address is visible in the page source. FormSubmit's activation email
    gives you a random code that you can paste here in place of the address to hide it.
@@ -497,6 +520,7 @@ const ANNOUNCEMENTS = [
    To prefill the form: Google Forms > three dots > "Get pre-filled link", then copy each
    "entry.123456" number into googleFormFields. Leave a field "" to skip it. */
 const SUBMIT = {
+  classRecordUrl: "",
   formSubmitTarget: "mariaeftongga@gmail.com",
   googleFormUrl: "",
   googleFormFields: { name:"", email:"", batch:"", assignment:"", title:"", description:"", link:"", date:"" }
@@ -1155,6 +1179,138 @@ const HOMEWORK = {
 </script>
 <script>
 "use strict";
+const { board, wireBoard, setTag, HEROART, thumb } = (() => {
+/* ================= ARTWORK =================
+   Everything here is drawn in code, so the site needs no image files.
+   SHAPES are the pieces, SCENES arrange them on the interactive artboard,
+   HEROART holds one illustration for each page. */
+const INKS = ["#7957FF","#FF4FA3","#38D9E6","#FFC857","#17143B","#FF7A4D","#1FB588","#FFFFFF"];
+const N="#17143B", V="#7957FF", K="#FF4FA3", T="#38D9E6", G="#FFC857", O="#FF7A4D", M="#1FB588", W="#FFFFFF";
+const petals = (n,r,w,c) => Array.from({length:n},(_,i)=>`<ellipse cx="0" cy="${-r}" rx="${w}" ry="${r}" transform="rotate(${i*360/n})" fill="${c}"/>`).join("");
+const burst = (n,a,b) => "M"+Array.from({length:n*2},(_,i)=>{const r=i%2?b:a,t=i*Math.PI/n;return (r*Math.sin(t)).toFixed(1)+" "+(-r*Math.cos(t)).toFixed(1)}).join("L")+"z";
+const word = (t,s,f="Space Grotesk",x="") => `<text y="${s*.35}" text-anchor="middle" font-family="${f},sans-serif" font-weight="700" font-size="${s}" fill="var(--c)" ${x}>${t}</text>`;
+const SHAPES = {
+  rings:["Quarter rings",`<path d="M-90-90H90A180 180 0 0 1-90 90z" fill="var(--c)"/><path d="M-90-90H0A90 90 0 0 1-90 0z" fill="${G}"/>`],
+  duo:["Two-tone circle",`<g class="spin-slow"><circle r="74" fill="var(--c)"/><path d="M0-74a74 74 0 0 1 0 148z" fill="${N}"/></g>`],
+  quarter:["Quarter circle",`<path d="M90 90H-90A180 180 0 0 1 90-90z" fill="var(--c)"/>`],
+  tri:["Triangle",`<path d="M-45 45L45-45V45z" fill="var(--c)"/>`],
+  aa:["Letters",word("Aa",150,"Space Grotesk",'letter-spacing="-8"')],
+  circle:["Circle",`<circle r="50" fill="var(--c)"/>`],
+  burst:["Starburst",`<g class="spin-slow"><path d="${burst(14,62,44)}" fill="var(--c)"/></g>`],
+  flower:["Flower",`<g class="spin-slow">${petals(8,24,14,"var(--c)")}<circle r="14" fill="${N}"/></g>`],
+  wave:["Wavy line",`<path d="M-105 0q17-34 35 0t35 0 35 0 35 0 35 0 35 0" fill="none" stroke="var(--c)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`],
+  dots:["Dot pattern",`<g fill="var(--c)">${[0,1,2,3].map(y=>[0,1,2,3,4].map(x=>`<circle cx="${x*20-40}" cy="${y*20-30}" r="5.5"/>`).join("")).join("")}<rect x="-50" y="-40" width="100" height="80" opacity="0"/></g>`],
+  pill:["Pill",`<rect x="-62" y="-22" width="124" height="44" rx="22" fill="var(--c)"/>`],
+  play:["The word Play",word("Play",128,"Space Grotesk",'letter-spacing="-7"')],
+  make:["The word Make",word("MAKE",60,"Space Grotesk",'letter-spacing="1"')],
+  hand:["Pencil",`<g transform="rotate(38)"><rect x="-13" y="-72" width="26" height="104" fill="var(--c)"/><rect x="-4" y="-72" width="8" height="104" fill="#fff" opacity=".35"/><path d="M-13 32h26L0 66z" fill="#FFE3C2"/><path d="M-5 53H5L0 66z" fill="${N}"/><path d="M-13-72v-10a13 13 0 0 1 26 0v10z" fill="${K}"/></g>`],
+  head:["Face",`<path d="M-62-70H40a40 40 0 0 1 40 40v62a72 72 0 0 1-72 72h-10a60 60 0 0 1-60-60z" fill="var(--c)"/><path d="M80-6l26 38H80z" fill="var(--c)"/>`],
+  hair:["Hair",`<path d="M-100 60V-10a86 86 0 0 1 172-10H-4a40 40 0 0 0-40 40v40z" fill="var(--c)"/><circle cx="-60" cy="-86" r="34" fill="var(--c)"/>`],
+  eye:["Eye",`<path d="M-34 0Q0-36 34 0 0 36-34 0z" fill="#fff"/><circle r="14" fill="var(--c)"/><circle cx="4" cy="-4" r="4" fill="#fff"/><path d="M-36-26Q0-54 34-28" fill="none" stroke="${N}" stroke-width="7" stroke-linecap="round"/>`],
+  lips:["Lips",`<path d="M-32 0q16-20 32-8 16-12 32 8-32 34-64 0z" fill="var(--c)"/><path d="M-30 0H30" stroke="${N}" stroke-width="3"/>`],
+  drop:["Earring",`<circle cy="-22" r="7" fill="${N}"/><path d="M-22 24a22 22 0 0 1 44 0z" fill="var(--c)"/><path d="M-22 28h44l-22 24z" fill="${N}"/>`],
+  collar:["Striped shirt",`<path d="M-120 60a120 90 0 0 1 240 0z" fill="var(--c)"/><path d="M-92 14h184M-111 36h222" stroke="#fff" stroke-width="9"/>`],
+  cup:["Coffee cup",`<path d="M-52-66H52L40 78h-80z" fill="#fff"/><path d="M-48-22h96l-5 58h-86z" fill="var(--c)"/><path d="M-60-82h120v18H-60zM-48-98h96v18h-96z" fill="${N}"/><circle cy="7" r="17" fill="#fff"/><path d="M-10 7a10 10 0 0 1 20 0z" fill="${N}"/>`],
+  card:["Business card",`<g transform="rotate(-9)"><rect x="-74" y="-44" width="148" height="88" rx="8" fill="var(--c)"/><circle cx="-40" cy="-8" r="17" fill="#fff"/><path d="M-50-8a10 10 0 0 1 20 0z" fill="${N}"/><path d="M-6-14H54M-6 2H40M-6 18H28" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`],
+  leaf:["Leaf",`<g transform="rotate(24)"><path d="M0 88C-58 34-44-46 0-88 44-46 58 34 0 88z" fill="var(--c)"/><path d="M0 104V-58M0 48l-26-26M0 48l26-26M0 10l-24-24M0 10l24-24" stroke="${N}" stroke-width="4" fill="none" stroke-linecap="round"/></g>`],
+  bag:["Shopping bag",`<path d="M-24-50v-14a24 24 0 0 1 48 0v14" fill="none" stroke="${N}" stroke-width="7"/><path d="M-50-50H50l8 112H-58z" fill="var(--c)"/><path d="${burst(8,24,11)}" fill="#fff" transform="translate(0 8)"/>`],
+  sun:["Sun",`<circle r="58" fill="var(--c)"/><path d="M-62 12H62M-58 28H58M-48 43H48" stroke="${V}" stroke-width="6"/>`],
+  hill1:["Far mountains",`<path d="M-250 90L-150-60-90 10-10-90 80 20 140-40 250 90V200H-250z" fill="var(--c)"/><path d="M-10-90l34 41-22-8-14 16-24-10z" fill="#fff"/>`],
+  hill2:["Near hills",`<path d="M-250 70V0Q-160-90-60 0T130-10 250-30V70z" fill="var(--c)"/>`],
+  cloud:["Cloud",`<path d="M-56 20a24 24 0 0 1 6-46 34 34 0 0 1 64-6 26 26 0 0 1 42 26 14 14 0 0 1-4 26z" fill="var(--c)"/>`],
+  tree:["Trees",`<path d="M0-70l34 58H18l26 46H-44l26-46h-16z" fill="var(--c)"/><rect x="-6" y="34" width="12" height="24" fill="${N}"/>`],
+  bird:["Bird",`<g class="float-s"><path d="M-46-14Q-20-34 0 0 20-34 46-14 20-16 0 18-20-16-46-14z" fill="var(--c)"/></g>`],
+  ball:["Bouncing ball",`<g class="bounce"><circle r="34" fill="var(--c)"/><path d="M-24-12a28 28 0 0 1 20-14" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/></g>`],
+  key:["Keyframe",`<path d="M0-20L20 0 0 20-20 0z" fill="var(--c)"/>`],
+  track:["Timeline",`<rect x="-206" y="-42" width="412" height="84" rx="12" fill="#2a2563"/><path d="M-186-16H186M-186 16H186" stroke="#5a51a8" stroke-width="8" stroke-linecap="round"/><path d="M-120-16H40M-40 16H140" stroke="var(--c)" stroke-width="8" stroke-linecap="round"/><path class="playhead" d="M-150-42v84" stroke="#fff" stroke-width="3"/>`],
+  rocket:["Rocket",`<g transform="rotate(28)"><path d="M-18 62q18 50 36 0z" fill="${G}"/><path d="M-30 20l-26 38 30-6zM30 20l26 38-30-6z" fill="${K}"/><path d="M0-92c44 40 38 106 26 154h-52C-38 14-44-52 0-92z" fill="var(--c)"/><circle cy="-22" r="14" fill="${N}"/><circle cy="-22" r="8" fill="${T}"/></g>`]
+};
+/* [shape, x, y, colour, scale]. The artboard runs from 24,26 to 496,386. */
+const SCENES = [
+  { name:"Shapes", bg:W, items:[["rings",114,116,K],["duo",392,128,T],["quarter",406,296,V],["tri",361,341,G],["aa",172,248,N]], curve:true },
+  { name:"Portrait", bg:"#9BEFF5", items:[["collar",250,336,V],["head",252,206,O],["hair",250,150,N],["eye",288,196,V],["lips",300,262,K],["drop",196,276,G],["flower",96,96,K],["burst",428,104,G,.8],["dots",432,300,N,.9]] },
+  { name:"Poster", bg:G, items:[["burst",400,122,K,1.25],["circle",84,312,O,1.5],["dots",96,86,N],["play",246,196,N],["wave",256,282,V,1.25],["make",372,340,V],["hand",448,250,T,.95]] },
+  { name:"Branding", bg:"#FFD9EA", items:[["quarter",406,296,O],["leaf",92,150,M],["bag",380,170,V,1.15],["cup",226,196,K,1.35],["card",140,334,N,.95],["burst",432,72,G,.55],["pill",384,338,T]] },
+  { name:"Landscape", bg:"#B9A6FF", items:[["sun",358,126,G,1.1],["cloud",128,96,W],["bird",240,84,N,.7],["hill1",260,252,V],["hill2",260,332,K,1.05],["tree",104,296,M],["tree",160,318,T,.7],["cloud",438,204,W,.6]] },
+  { name:"Motion", bg:N, items:[["dots",96,86,V],["rocket",404,142,W,.95],["ball",120,176,K,1.1],["ball",222,150,O,.85],["ball",304,190,T,.6],["track",260,328,G],["key",140,312,K,.7],["key",300,312,T,.7],["key",400,344,G,.7]] }
+];
+let boardN = 0;
+/* An artboard students can play with: drag a piece, tap it to recolour it, or use the arrow keys and Enter. */
+function board(tag, scene=0){
+  const id = "bd"+(++boardN);
+  return `<div class="board" data-board="${id}" data-scene="${scene}">
+    <svg class="artboard" viewBox="0 0 520 430" role="group" aria-label="Interactive artwork. Drag the pieces or tap them to change colour.">
+      <defs><clipPath id="${id}"><rect x="24" y="26" width="472" height="360"/></clipPath></defs>
+      <rect class="bd-bg" x="24" y="26" width="472" height="360"/><g clip-path="url(#${id})" class="bd-items"></g><g class="bd-sel" pointer-events="none"></g>
+      <rect x="210" y="398" width="100" height="25" rx="6" fill="${V}"/><text class="bd-size" x="260" y="415" fill="#fff" font-family="DM Sans,sans-serif" font-weight="700" font-size="14" text-anchor="middle"></text>
+      <g class="cursor-g" pointer-events="none"><path d="M408 306v30l8-8h12z" fill="${N}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><g class="bd-tag"></g></g>
+    </svg>
+    <div class="bd-bar"><div class="bd-dots" role="group" aria-label="Choose an artwork">${SCENES.map((s,i)=>`<button type="button" data-scene-to="${i}" aria-label="${s.name}" title="${s.name}" style="--a:${s.bg};--b:${s.items[Math.min(2,s.items.length-1)][3]}"></button>`).join("")}</div>
+    <button type="button" class="btn sm glass" data-remix>${ic("fa-wand-magic-sparkles")}Remix colours</button></div>
+    <p class="bd-help">Drag a shape to move it. Tap it to change its colour.</p></div>`;
+}
+function setTag(root, name){
+  const t = String(name||"You").trim().split(/\s+/)[0].slice(0,12) || "You", w = t.length*10+26;
+  const g = root?.querySelector(".bd-tag"); if(g) g.innerHTML = `<rect x="424" y="334" width="${w}" height="29" rx="9" fill="${N}" stroke="#fff" stroke-width="1.5"/><text x="${424+w/2}" y="354" fill="#fff" font-family="DM Sans,sans-serif" font-weight="700" font-size="15" text-anchor="middle">${esc(t)}</text>`;
+}
+function wireBoard(root, tag){
+  const el = root.querySelector(".board"); if(!el) return;
+  const svg = el.querySelector("svg"), layer = el.querySelector(".bd-items"), sel = el.querySelector(".bd-sel"), size = el.querySelector(".bd-size");
+  let n = +el.dataset.scene, items, cur = -1, auto = !matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const frame = (x,y,w,h) => `<g fill="none" stroke="${V}" stroke-width="2.5"><rect x="${x}" y="${y}" width="${w}" height="${h}"/><g fill="#fff">${[[0,0],[.5,0],[1,0],[0,.5],[1,.5],[0,1],[.5,1],[1,1]].map(p=>`<rect x="${x+w*p[0]-6}" y="${y+h*p[1]-6}" width="12" height="12"/>`).join("")}</g></g>`;
+  const place = i => { const s=items[i], g=layer.querySelector(`[data-i="${i}"]`); g.setAttribute("transform",`translate(${s.x} ${s.y}) scale(${s.s})`); g.style.setProperty("--c",s.c); };
+  const select = i => {
+    cur = i; if(i<0){ sel.innerHTML = frame(24,26,472,360); size.textContent = "472 × 360"; return; }
+    const s=items[i], b=layer.querySelector(`[data-i="${i}"]`).getBBox(), x=Math.max(24,s.x+b.x*s.s), y=Math.max(26,s.y+b.y*s.s), r=Math.min(496,s.x+(b.x+b.width)*s.s), d=Math.min(386,s.y+(b.y+b.height)*s.s);
+    sel.innerHTML = frame(x,y,Math.max(8,r-x),Math.max(8,d-y)); size.textContent = `${Math.round(r-x)} × ${Math.round(d-y)}`;
+  };
+  const show = k => {
+    n = (k+SCENES.length)%SCENES.length; const S=SCENES[n]; items = S.items.map(([k,x,y,c,s=1])=>({k,x,y,c,s}));
+    el.querySelector(".bd-bg").setAttribute("fill",S.bg);
+    layer.innerHTML = items.map((s,i)=>`<g class="shp" data-i="${i}" tabindex="0" role="button" aria-label="${SHAPES[s.k][0]}. Arrow keys move it, Enter changes the colour."><g class="shp-in" style="animation-delay:${i*60}ms">${SHAPES[s.k][1]}</g></g>`).join("")
+      + (S.curve?`<g pointer-events="none"><path class="curve" d="M58 352C150 230 214 410 300 262S400 236 452 268" fill="none" stroke="${K}" stroke-width="4" stroke-linecap="round"/><g stroke="${V}" stroke-width="2" fill="#fff"><path d="M250 210l100 104" fill="none"/><circle cx="250" cy="210" r="5"/><circle cx="350" cy="314" r="5"/><rect x="293" y="255" width="14" height="14"/></g></g>`:"");
+    items.forEach((_,i)=>place(i)); select(-1);
+    el.querySelectorAll("[data-scene-to]").forEach((b,i)=>b.setAttribute("aria-pressed",i===n));
+  };
+  const recolour = i => { const c=INKS.filter(x=>x!==SCENES[n].bg); items[i].c = c[(c.indexOf(items[i].c)+1)%c.length]; place(i); select(i); };
+  const stop = () => { auto=false; };
+  let drag=null;
+  layer.addEventListener("pointerdown",e=>{ const g=e.target.closest(".shp"); if(!g) return; stop(); const i=+g.dataset.i, m=svg.getScreenCTM(); drag={i,m:m.a,x:e.clientX,y:e.clientY,ox:items[i].x,oy:items[i].y,moved:false}; svg.setPointerCapture(e.pointerId); select(i); });
+  svg.addEventListener("pointermove",e=>{ if(!drag) return; const dx=(e.clientX-drag.x)/drag.m, dy=(e.clientY-drag.y)/drag.m; if(Math.abs(dx)+Math.abs(dy)>5) drag.moved=true; if(!drag.moved) return; const s=items[drag.i]; s.x=Math.max(24,Math.min(496,drag.ox+dx)); s.y=Math.max(26,Math.min(386,drag.oy+dy)); place(drag.i); select(drag.i); });
+  svg.addEventListener("pointerup",()=>{ if(drag&&!drag.moved) recolour(drag.i); drag=null; });
+  svg.addEventListener("pointercancel",()=>{ drag=null; });
+  svg.addEventListener("pointerdown",e=>{ if(!e.target.closest(".shp")) select(-1); });
+  layer.addEventListener("focusin",e=>{ if(e.target.matches(":focus-visible")){ stop(); select(+e.target.dataset.i); } });
+  layer.addEventListener("keydown",e=>{ const g=e.target.closest(".shp"); if(!g) return; const i=+g.dataset.i, d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key];
+    if(d){ e.preventDefault(); items[i].x=Math.max(24,Math.min(496,items[i].x+d[0])); items[i].y=Math.max(26,Math.min(386,items[i].y+d[1])); place(i); select(i); } else if(e.key==="Enter"||e.key===" "){ e.preventDefault(); recolour(i); } });
+  el.addEventListener("click",e=>{ const b=e.target.closest("[data-scene-to]"); if(b){ stop(); show(+b.dataset.sceneTo); }
+    if(e.target.closest("[data-remix]")){ stop(); const c=INKS.filter(x=>x!==SCENES[n].bg).sort(()=>Math.random()-.5); items.forEach((s,i)=>{ s.c=c[i%c.length]; place(i); }); select(-1); } });
+  const timer=setInterval(()=>{ if(!el.isConnected||!auto) return clearInterval(timer); if(document.hidden||!el.offsetParent) return; show(n+1); },7000);
+  show(n); setTag(root, tag);
+}
+
+/* One illustration for each page heading (400 x 300, cropped to fit). */
+const art = (bg,x) => `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="${bg}"/>${x}</svg>`;
+const put = (k,x,y,c,s=1) => `<g transform="translate(${x} ${y}) scale(${s})" style="--c:${c}">${SHAPES[k][1]}</g>`;
+const HEROART = {
+  curriculum: () => art(N, `<path d="M-10 270C70 270 60 200 130 200S190 130 250 130 310 60 420 60" fill="none" stroke="${V}" stroke-width="34"/><path d="M-10 270C70 270 60 200 130 200S190 130 250 130 310 60 420 60" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 12"/>${[[44,262,K,"1"],[130,200,G,"4"],[214,140,T,"8"],[318,82,O,"12"]].map(p=>`<path d="M${p[0]} ${p[1]}c-34-40-34-78 0-78s34 38 0 78z" fill="${p[2]}"/><circle cx="${p[0]}" cy="${p[1]-46}" r="15" fill="#fff"/><text x="${p[0]}" y="${p[1]-40}" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="17" fill="${N}">${p[3]}</text>`).join("")}${put("burst",82,72,K,.62)}${put("flower",330,232,G,1)}${put("dots",232,258,V,.8)}${put("wave",196,46,T,.55)}`),
+  tools: () => art("#fff", `<circle cx="330" cy="70" r="120" fill="${G}"/><rect x="70" y="176" width="190" height="130" rx="12" fill="${V}"/><rect x="70" y="204" width="190" height="18" fill="${N}"/>${put("hand",128,112,K,1.15)}<g transform="translate(206 104) rotate(-14)"><rect x="-12" y="-6" width="24" height="96" rx="8" fill="${N}"/><path d="M-16-6h32v-16q-4-34-16-46-12 12-16 46z" fill="${T}"/></g><g transform="translate(262 116) rotate(18)"><rect x="-17" y="-86" width="34" height="172" fill="${O}"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M17 ${-72+i*22}h-${i%2?10:17}" stroke="#fff" stroke-width="3.5"/>`).join("")}</g><rect x="60" y="196" width="210" height="110" rx="12" fill="${V}"/><circle cx="165" cy="246" r="24" fill="#fff"/><path d="M151 246a14 14 0 0 1 28 0z" fill="${K}"/><g transform="translate(340 214)">${[K,O,G,M,T,V].map((c,i)=>`<rect x="-15" y="-88" width="30" height="92" rx="6" fill="${c}" transform="rotate(${i*17-44})"/>`).join("")}<circle r="6" fill="#fff"/></g>`),
+  assignments: () => art("#FFE9F4", `<circle cx="70" cy="60" r="96" fill="${G}"/><g transform="translate(150 158) rotate(-7)"><rect x="-82" y="-104" width="164" height="216" rx="14" fill="${N}"/><rect x="-68" y="-86" width="136" height="184" rx="6" fill="#fff"/><rect x="-32" y="-118" width="64" height="30" rx="9" fill="${T}"/>${[0,1,2,3].map(i=>`<rect x="-54" y="${-62+i*38}" width="24" height="24" rx="7" fill="${[M,M,K,"#E4DFFB"][i]}"/>${i<3?`<path d="M${-48} ${-50+i*38}l5 6 9-11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`:""}<path d="M-18 ${-50+i*38}h${[66,48,58,40][i]}" stroke="${N}" stroke-width="7" stroke-linecap="round" opacity=".8"/>`).join("")}</g><g transform="translate(312 92) rotate(8)"><path d="M-74 10L74-54 26 62 2 22z" fill="${V}"/><path d="M74-54L2 22l-8 40z" fill="${N}"/></g><path d="M214 236q36 34 74-14t44-48" fill="none" stroke="${K}" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>${put("burst",344,240,O,.75)}`),
+  library: () => art("#FF9FCB", `<circle cx="292" cy="106" r="104" fill="${G}"/><rect y="252" width="400" height="48" fill="${N}"/>${[[36,40,176,V],[80,30,206,T],[114,52,156,"#fff"],[170,34,192,O],[208,46,168,N]].map(([x,w,h,c],i)=>`<rect x="${x}" y="${252-h}" width="${w}" height="${h}" rx="4" fill="${c}"/><rect x="${x}" y="${252-h+22}" width="${w}" height="${i%2?10:22}" fill="${i===4?G:K}"/><circle cx="${x+w/2}" cy="${232}" r="7" fill="${i===2?N:"#fff"}"/>`).join("")}<g transform="translate(312 186)"><path d="M0 40Q-34 18-74 30V-44Q-34-56 0-32 34-56 74-44V30Q34 18 0 40z" fill="#fff"/><path d="M0-32V40" stroke="${N}" stroke-width="3"/><path d="M-58-24q22-4 42 6M-58-4q22-4 42 6M16-18q20-10 42-6M16 2q20-10 42-6" stroke="${V}" stroke-width="5" fill="none" stroke-linecap="round"/></g>${put("flower",330,74,V,.9)}`),
+  playground: () => art(N, `<g transform="translate(150 150)"><g class="spin-slow">${Array.from({length:12},(_,i)=>`<path d="M0 0L-31-116A120 120 0 0 1 31-116z" transform="rotate(${i*30})" fill="hsl(${i*30} 88% 62%)"/>`).join("")}</g><circle r="44" fill="${N}"/>${put("aa",0,0,W,.36)}</g>${put("cloud",330,64,W,.9)}<g transform="translate(330 206)"><rect x="-46" y="-60" width="92" height="120" rx="14" fill="${K}"/><path d="${burst(5,30,13)}" fill="#fff"/></g>${put("wave",330,122,G,.5)}`),
+  assessments: () => art("#2f2380", `${[[104,K],[78,W],[52,K],[26,W]].map(([r,c])=>`<circle cx="164" cy="156" r="${r}" fill="${c}"/>`).join("")}<circle cx="164" cy="156" r="11" fill="${N}"/><g transform="translate(164 156) rotate(-38)"><path d="M0 0h158" stroke="${G}" stroke-width="9"/><path d="M132 0l26-24h36l-24 24 24 24h-36z" fill="${T}"/></g><g transform="translate(322 214) rotate(9)"><rect x="-52" y="-62" width="104" height="124" rx="16" fill="${G}"/>${word("?",96).replace("var(--c)",N)}</g>${put("burst",52,56,T,.55)}${put("dots",350,86,V,.7)}`),
+  progress: () => art("#D9F7FA", `<circle cx="80" cy="74" r="44" fill="${G}"/>${put("cloud",300,54,W,.9)}<path d="M-20 310L120 120 190 206 280 52 430 310z" fill="${V}"/><path d="M280 52l38 66-24-8-16 18-20-14-16 12z" fill="#fff"/><path d="M-20 310L90 214 180 310z" fill="${N}"/><path d="M60 300Q190 270 160 236T246 178 258 112" fill="none" stroke="${G}" stroke-width="7" stroke-dasharray="3 14" stroke-linecap="round"/><path d="M280 54V2" stroke="${N}" stroke-width="5"/><path d="M280 4h50l-14 15 14 15h-50z" fill="${K}"/>${put("tree",354,248,M,.9)}${put("tree",312,266,T,.6)}`),
+  instructor: () => art("#FFC2DD", `<circle cx="318" cy="84" r="82" fill="${O}"/><rect y="246" width="400" height="54" fill="${N}"/><rect x="66" y="60" width="216" height="146" rx="12" fill="${N}"/><rect x="78" y="72" width="192" height="122" rx="4" fill="#fff"/><path d="M78 194V72h72a72 72 0 0 1-72 72z" fill="${V}"/><circle cx="222" cy="116" r="28" fill="${T}"/><path d="M270 194H150l62-56z" fill="${K}"/><path d="M154 206h40l8 40h-56z" fill="${N}"/>${put("hand",330,196,V,.8)}<path d="M300 200h56l-7 54h-42z" fill="${G}"/>${put("leaf",36,190,M,.7)}`),
+  teacher: () => art(N, `${put("quarter",330,240,V)}${put("duo",290,96,T,.8)}${put("rings",70,70,K,.8)}${put("flower",150,220,G,1.3)}`)
+};
+/* Small picture for each session, used in the curriculum and on assignment cards. */
+const THUMBS = [[W,["duo",70,74,V,.9],["tri",130,130,K,1]],["#FFF0F7",["flower",60,66,K,1.2],["circle",128,60,T,.6],["burst",112,132,G,.75],["pill",48,140,V,.5]],[T,["pill",92,48,W,1.1],["card",92,108,K,.85],["burst",146,150,G,.45]],["#7957FF",["sun",112,66,G,.8],["make",90,142,W,.8]],[G,["bag",92,98,V,1],["flower",146,44,K,.7]],["#FFD9EA",["cup",92,96,O,.82],["leaf",26,120,M,.6]],["#B9A6FF",["sun",120,58,G,.7],["hill1",90,130,V,.6],["hill2",90,160,K,.7]],[N,["head",92,104,O,.75],["hair",92,70,K,.75],["eye",116,94,V,.65]],["#FFF3D6",["aa",92,78,N,.75],["wave",90,146,K,.6]],["#1FB588",["leaf",60,92,G,.7],["leaf",124,92,W,.7],["dots",92,164,N,.8]],[N,["rocket",96,82,W,.75],["track",90,164,G,.36]],["#FF4FA3",["burst",92,92,G,1.25],["duo",92,92,T,.45]]];
+const thumb = n => { const [bg,...x]=THUMBS[(n-1)%THUMBS.length]; return `<svg viewBox="0 0 180 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="180" height="180" fill="${bg}"/>${x.map(i=>put(...i)).join("")}</svg>`; };
+return { board, wireBoard, setTag, HEROART, thumb };
+})();
+</script>
+<script>
+"use strict";
 /* ================= HELPERS ================= */
 const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1199,17 +1355,17 @@ function tiles(seed, cols, rows, colors){
   return `<svg viewBox="0 0 ${cols*S} ${rows*S}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`;
 }
 const P = { navy:"#17143B", violet:"#7957FF", pink:"#FF4FA3", turq:"#38D9E6", gold:"#FFC857", blush:"#FFF0F7", lav:"#F0EDFF" };
-const hero = (cls, title, text, seed, colors, extra="") => `<header class="hero ${cls}"><div class="hero-text"><h1 tabindex="-1">${title}</h1><p>${text}</p>${extra}</div><div class="hero-art">${tiles(seed,5,4,colors)}</div></header>`;
+const hero = (cls, title, text, seed, colors, extra="") => `<header class="hero ${cls}"><div class="hero-text"><h1 tabindex="-1">${title}</h1><p>${text}</p>${extra}</div><div class="hero-art">${HEROART[seed]?HEROART[seed]():tiles(seed,5,4,colors)}</div></header>`;
 
 /* ================= STUDENT AND PROGRESS ================= */
-/* The student's details live in sessionStorage (cleared with the tab). Progress lives in
-   localStorage under a code made from the email, so classmates sharing a computer keep separate
-   records. This is a convenience, NOT a secure account. */
-let student = session.get("gdsh-student");
+/* The signed-in student is kept in sessionStorage (cleared with the tab), or in localStorage
+   when they tick "Keep me signed in". Progress is kept in this browser under a code made from
+   the email and, when the class record is connected, is also saved in the Google Sheet. */
+let student = session.get("gdsh-student") || local.get("gdsh-keep");
 let prog;
 const progKey = () => "gdsh-progress-" + hashOf(student.email.toLowerCase());
 function loadProg(){ prog = Object.assign({ lessons:{}, tasks:{}, checks:{}, quizzes:{} }, local.get(progKey()) || {}); }
-function saveProg(){ if(!local.set(progKey(), prog)) toast("This browser is blocking storage, so progress won't be kept."); }
+function saveProg(){ if(!local.set(progKey(), prog)) toast("This browser is blocking storage, so progress won't be kept."); queueSync(); }
 const lessonsDone = () => SESSIONS.filter(s=>prog.lessons[s.n]).length;
 const tasksDone = () => ASSIGNMENTS.filter(a=>prog.tasks[a.n]?.status==="Submitted").length;
 /* Course completion: lessons 50%, assignments 40%, two assessments 10%. */
@@ -1231,7 +1387,10 @@ const PAGES = [
 ];
 let openSession = null, openTab = "overview", firstRoute = true;
 function route(){
-  if(!student) return;
+  const teach = location.hash.startsWith("#teacher");
+  $("#teach").hidden = !teach; $("#gate").hidden = teach || !!student; $("#app").hidden = teach || !student;
+  if(teach){ closePop(); document.title="Teacher Portal • Graphic Design Studio Hub"; renderTeach(); return; }
+  if(!student){ document.title="Graphic Design Studio Hub"; if(!$("#gateArt").innerHTML) renderGate(); return; }
   const [id, a, b] = location.hash.slice(1).split("/");
   if(id==="main") return;
   const page = id==="instructor" ? "instructor" : (PAGES.find(p=>p[0]===id) ? id : "home");
@@ -1251,32 +1410,136 @@ const go = h => { if(location.hash==="#"+h) route(); else location.hash = h; };
 function closeMenu(){ $("#nav").classList.remove("open"); $("#menuBtn").setAttribute("aria-expanded","false"); $("#menuBtn").innerHTML = ic("fa-bars"); }
 function closePop(){ $("#pop").hidden = true; $("#avatar").setAttribute("aria-expanded","false"); }
 
-/* ================= REGISTRATION ================= */
-function boot(){
-  $("#register").hidden = !!student; $("#app").hidden = !student;
-  if(!student){ $("#regArt").innerHTML = tiles(21,6,7,[P.navy,P.violet,P.pink,P.turq,P.gold]); return; }
-  loadProg();
-  $("#avatar").textContent = initials(); $("#avatar").setAttribute("aria-label", "Student details for "+student.name);
-  firstRoute = true; route();
+/* ================= CLASS RECORD (Google Sheet) ================= */
+const live = () => !!SUBMIT.classRecordUrl;
+let cls = null, syncT = null, flushing = false;   // cls: messages, deadlines and grades from the Sheet
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const niceDate = v => { const d=new Date(v); return isNaN(d) ? "" : d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); };
+const badBox = (t,m) => `<div class="notice bad" role="alert">${ic("fa-triangle-exclamation")}<p><b>${t}.</b> ${esc(m)}</p></div>`;
+async function api(data, keepalive=false){
+  const c = new AbortController(), t = setTimeout(()=>c.abort(), 40000);
+  try {
+    const r = await fetch(SUBMIT.classRecordUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(data), redirect:"follow", signal:c.signal, keepalive });
+    return await r.json();
+  } catch { return { ok:false, error:"offline", message:"We couldn't reach the class record. Check your internet connection and try again." }; }
+  finally { clearTimeout(t); }
 }
-$("#regForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const v = { name:$("#rName").value.trim(), email:$("#rEmail").value.trim(), batch:$("#rBatch").value.trim() };
-  const errs = {
-    Name: v.name.length<2 ? "Enter your full name." : "",
-    Email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email) ? "" : "Enter a valid email address, like name@example.com.",
-    Batch: v.batch ? "" : "Enter your batch or section. Ask Ms. Maria if you're not sure."
-  };
-  let bad;
-  for(const k in errs){ $("#e"+k).textContent = errs[k]; $("#r"+k).setAttribute("aria-invalid", !!errs[k]); if(errs[k] && !bad) bad = $("#r"+k); }
-  if(bad) return bad.focus();
-  student = v; session.set("gdsh-student", v); boot(); toast(`Welcome, ${v.name}!`);
+/* Joins the progress saved in the Sheet with the progress in this browser, keeping the best of both. */
+function mergeProg(a, b){
+  const rank = x => STATUSES.indexOf(x?.status), out = { ...a, lessons:{...a.lessons,...b.lessons}, tasks:{...a.tasks}, checks:{...a.checks}, quizzes:{...a.quizzes}, home:{...a.home} };
+  for(const k in b.tasks) if(rank(b.tasks[k])>rank(out.tasks[k])) out.tasks[k]=b.tasks[k];
+  for(const k in b.checks) out.checks[k]=Math.max(b.checks[k],out.checks[k]??0);
+  for(const k in b.quizzes){ const x=out.quizzes[k], y=b.quizzes[k]; out.quizzes[k] = !x ? y : {...(y.tries>x.tries?y:x), best:Math.max(x.best,y.best)}; }
+  for(const k in b.home) out.home[k]={...out.home[k],...b.home[k]};
+  return out;
+}
+function takeClass(r){
+  cls = r; const before = JSON.stringify(prog);
+  if(r.data) prog = mergeProg(prog, r.data);
+  for(const n in r.grades) prog.tasks[n] = {...prog.tasks[n], status:r.grades[n].status==="Revise"?"In progress":"Submitted"};
+  if(JSON.stringify(prog)!==before || !r.data) saveProg();
+}
+const summary = () => ({ course:completion(), sessions:lessonsDone(), tasks:tasksDone(), quick:prog.quizzes.quick?.best, final:prog.quizzes.final?.best });
+function queueSync(){ if(!live() || !student?.token) return; clearTimeout(syncT); syncT=setTimeout(pushSync,2500); }
+async function pushSync(keepalive=false){
+  clearTimeout(syncT); syncT=null; if(!live()||!student?.token) return;
+  const r = await api({ action:"sync", token:student.token, data:prog, summary:summary() }, keepalive===true);
+  if(r.ok) cls=r; else if(r.error==="auth") leave("Please sign in again."); else if(!syncT) syncT=setTimeout(pushSync,30000);
+}
+async function pullSync(){ const r = await api({ action:"sync", token:student.token }); if(r.ok){ takeClass(r); if(!$("#p-home").hidden) renderHome(); } else if(r.error==="auth") leave("Please sign in again."); flushQuiz(); }
+/* Quiz results wait here until the Sheet confirms them, so a weak connection loses nothing. */
+const qKey = () => "gdsh-results-"+hashOf(student.email.toLowerCase());
+function sendQuiz(title, score, total, timeUp, answers){
+  if(!live()) return;
+  local.set(qKey(), [...(local.get(qKey())||[]), { attempt:newId("Q"), quiz:title, score:`${score} of ${total}`, pct:Math.round(score/total*100), timeUp, answers }]); flushQuiz();
+}
+const quizSavedText = () => (local.get(qKey())||[]).length ? ic("fa-cloud-arrow-up","text-violetink mr-1")+" Sending your result to Ms. Maria. If you're offline, it will be sent when you're back online." : ic("fa-circle-check","text-violetink mr-1")+" Your result is saved for Ms. Maria.";
+async function flushQuiz(){
+  if(flushing || !live() || !student?.token) return; flushing = true;
+  try { for(let q; (q=(local.get(qKey())||[])[0]); ){ const r = await api({ action:"quiz", token:student.token, ...q }); if(!r.ok) break; local.set(qKey(), local.get(qKey()).filter(x=>x.attempt!==q.attempt)); } }
+  finally { flushing = false; }
+  if($("#quizSaved")) $("#quizSaved").innerHTML = quizSavedText();
+}
+addEventListener("online", ()=>{ if(student){ flushQuiz(); queueSync(); } });
+setInterval(()=>{ if(student && live() && (local.get(qKey())||[]).length) flushQuiz(); }, 60000);
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden && syncT) pushSync(true); });
+function leave(msg){ session.del("gdsh-student"); local.del("gdsh-keep"); if(msg) session.set("gdsh-note",msg); history.replaceState(null,"",location.pathname+location.search); location.reload(); }
+
+/* ================= OPENING SCREEN ================= */
+let gate = "", batches = null;
+function boot(){
+  if(student && live() && !student.token){ session.del("gdsh-student"); student=null; }   // signed in during preview
+  if(student){
+    loadProg();
+    $("#avatar").textContent = initials(); $("#avatar").setAttribute("aria-label", "Student details for "+student.name);
+    firstRoute = true;
+  }
+  route(); if(student && live() && !cls) pullSync();
+}
+const inp = (id,label,attrs="",hint="") => `<div class="field"><label for="${id}">${label}</label><input class="input" id="${id}" ${attrs} aria-describedby="e_${id}">${hint?`<span class="hint">${hint}</span>`:""}<span class="err" id="e_${id}" role="alert"></span></div>`;
+function renderGate(){
+  $("#gateArt").innerHTML = board(); wireBoard($("#gateArt"), "You"); drawGate("");
+  const note = session.get("gdsh-note"); if(note){ session.del("gdsh-note"); if(live()) drawGate("in"); toast(note); }
+}
+function drawGate(mode, extra=""){
+  gate = mode; $("#gateHero").classList.toggle("form-open", !!mode);
+  $("#gateNav").innerHTML = mode ? "" : `<button class="btn sm glass" data-act="gateIn">Sign in</button><button class="btn sm gold" data-act="gateUp">Register</button>`;
+  if(!mode){ $("#gateText").innerHTML = `<h1 tabindex="-1">Welcome to Graphic Design Studio Hub!</h1>
+      <p class="text-[18px] max-w-[46ch]">Your creative journey starts here. Learn, experiment, design, and bring your ideas to life.</p>
+      <div class="flex flex-wrap gap-3"><button class="btn gold text-[17px] min-h-[54px] px-7" data-act="gateIn">${ic("fa-right-to-bracket")}Sign in</button><button class="btn glass text-[17px] min-h-[54px] px-7" data-act="gateUp">${ic("fa-user-plus")}Register</button></div>`; return; }
+  const seg = `<div class="seg mb-5" role="group" aria-label="Sign in or register"><button type="button" data-act="gateIn" aria-pressed="${mode==="in"}">Sign in</button><button type="button" data-act="gateUp" aria-pressed="${mode==="up"}">Register</button></div>`;
+  const keep = `<label class="flex items-center gap-3 text-[15px]"><input type="checkbox" id="gKeep" class="h-5 w-5" style="accent-color:var(--violet)">Keep me signed in on this device</label>`;
+  const back = `<button type="button" class="btn ghost" data-act="gateBack">Back</button>`;
+  let body;
+  if(mode==="in") body = live()
+    ? `<form id="inForm" class="grid gap-4" novalidate>${extra}${inp("gId","Student ID",'autocomplete="username" autocapitalize="characters" maxlength="20" placeholder="e.g. GD1-01"')}${inp("gPin","PIN",'type="password" inputmode="numeric" autocomplete="current-password" maxlength="4"')}${keep}<div id="gMsg"></div><div class="flex flex-wrap gap-3"><button class="btn">${ic("fa-right-to-bracket")}Sign in</button>${back}</div><p class="hint">Forgot your ID or PIN? Ask Ms. Maria.</p></form>`
+    : `<div class="grid justify-items-start gap-4"><div class="notice gold">${ic("fa-circle-info")}<p><b>Student IDs aren't in use yet.</b> They start when Ms. Maria connects the class record. For now, register to enter the studio.</p></div><div class="flex flex-wrap gap-3"><button class="btn" data-act="gateUp">Register</button>${back}</div></div>`;
+  else if(mode==="up") body = `<form id="upForm" class="grid gap-4" novalidate><div class="grid gap-4 sm:grid-cols-2"><div class="sm:col-span-2">${inp("gName","Student Full Name",'autocomplete="name" maxlength="80"')}</div>
+      ${live()?"":'<div class="sm:col-span-2 grid gap-4 sm:grid-cols-2">'}${inp("gEmail","Email Address",'type="email" autocomplete="email" maxlength="120"')}
+      ${live()?inp("gPhone","Contact Number",'type="tel" autocomplete="tel" maxlength="24" placeholder="+974 5555 1234"')
+        +`<div class="field"><label for="gBatch">Batch / Section</label><select class="input" id="gBatch" aria-describedby="e_gBatch">${batchOpts()}</select><span class="err" id="e_gBatch" role="alert"></span></div>`
+        +inp("gCode","Class Code",'autocomplete="off" autocapitalize="characters" maxlength="20" placeholder="From Ms. Maria"')
+        +inp("gPin","Choose a 4-number PIN",'type="password" inputmode="numeric" autocomplete="new-password" maxlength="4"')+inp("gPin2","Type the PIN again",'type="password" inputmode="numeric" autocomplete="new-password" maxlength="4"')
+        : inp("gBatch","Batch / Section",'maxlength="60" placeholder="e.g. Batch 1"')+"</div>"}</div><div id="gMsg"></div>
+      <div class="flex flex-wrap gap-3"><button class="btn">${ic(live()?"fa-user-plus":"fa-door-open")}${live()?"Register":"Enter the studio"}</button>${back}</div>
+      <p class="hint">${live()?"Your details, progress, quiz results and assignment links are saved in Ms. Maria's Google Sheet. Other students can't see them. Don't reuse a bank or phone PIN.":"Your details stay in this browser tab and clear when you close it. They aren't sent to anyone yet."}</p></form>`;
+  else body = extra;
+  $("#gateText").innerHTML = `<h1 id="gateTitle" tabindex="-1">${mode==="in"?"Welcome back!":mode==="up"?"Join the studio":"You're registered!"}</h1><div class="gate-card">${mode==="done"?"":seg}${body}</div>`;
+  if(mode==="up" && live() && !batches) api({action:"public"}).then(r=>{ if(r.ok) batches=r.batches; const b=$("#gBatch"); if(b && gate==="up"){ b.innerHTML=batchOpts(); if(!r.ok) $("#gMsg").innerHTML=badBox("Batches didn't load",r.message+" Then press Register at the top again."); } });
+  ($("#gateText input")||$("#gateTitle")).focus({preventScroll:innerWidth>900});
+}
+const batchOpts = () => batches ? `<option value="">Choose your batch</option>${batches.map(b=>`<option>${esc(b)}</option>`).join("")}` : `<option value="">Loading batches</option>`;
+/* Shows each message beside its field and moves to the first problem. Returns true when all is well. */
+function fieldErrors(errs){ let bad; for(const k in errs){ $("#e_"+k).textContent=errs[k]; const f=$("#"+k); f.setAttribute("aria-invalid",!!errs[k]); if(errs[k]&&!bad) bad=f; } bad?.focus(); return !bad; }
+function enter(v, keep){ student=v; session.set("gdsh-student",v); if(keep) local.set("gdsh-keep",v); }
+$("#gate").addEventListener("input", e => { if(e.target.id==="gName"){ const n=e.target.value.trim(); $("#gateTitle").textContent = n ? `Welcome, ${n.split(/\s+/)[0]}!` : "Join the studio"; setTag($("#gateArt"), n); } });
+$("#gate").addEventListener("submit", async e => {
+  e.preventDefault(); const f=e.target, v=id=>$("#"+id).value.trim(), btn=$("button:not([type])",f), label=btn.innerHTML;
+  const busy = on => { btn.disabled=on; btn.innerHTML = on ? ic("fa-solid fa-spinner fa-spin")+"One moment" : label; };
+  if(f.id==="inForm"){
+    if(!fieldErrors({ gId:v("gId")?"":"Type your Student ID.", gPin:/^\d{4}$/.test(v("gPin"))?"":"Your PIN has 4 numbers." })) return;
+    const keep=$("#gKeep").checked; busy(true); $("#gMsg").innerHTML=""; const r=await api({action:"login",id:v("gId"),pin:v("gPin")}); busy(false);
+    if(!r.ok){ $("#gMsg").innerHTML=badBox("Not signed in",r.message); return; }
+    enter({id:r.id,name:r.name,email:r.email,batch:r.batch,token:r.token}, keep); loadProg(); takeClass(r); boot(); flushQuiz(); toast(`Welcome, ${r.name}!`); return;
+  }
+  const errs = { gName:v("gName").length<3?"Enter your full name.":"", gEmail:/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("gEmail"))?"":"Enter a valid email address, like name@example.com.", gBatch:v("gBatch")?"":live()?"Choose your batch.":"Enter your batch or section." };
+  if(live()) Object.assign(errs, { gPhone:v("gPhone").replace(/\D/g,"").length>=7?"":"Enter your full contact number.", gCode:v("gCode")?"":"Enter the code Ms. Maria gave your class.", gPin:/^\d{4}$/.test(v("gPin"))?"":"Choose exactly 4 numbers.", gPin2:v("gPin")===v("gPin2")?"":"The two PINs don't match." });
+  if(!fieldErrors(errs)) return;
+  if(!live()){ enter({name:v("gName"),email:v("gEmail"),batch:v("gBatch")}); boot(); toast(`Welcome, ${student.name}!`); return; }
+  busy(true); $("#gMsg").innerHTML=""; const r=await api({action:"register",name:v("gName"),email:v("gEmail"),phone:v("gPhone"),batch:v("gBatch"),code:v("gCode"),pin:v("gPin")}); busy(false);
+  if(!r.ok){ $("#gMsg").innerHTML=badBox("Not registered",r.message); return; }
+  drawGate("done", `<p class="text-muted">Your Student ID is</p><p class="font-display text-[44px] font-bold leading-tight text-violetink">${esc(r.id)}</p><p class="my-4">Write it down or take a photo. You need it with your PIN every time you sign in.${r.pending?" <b>Ms. Maria will approve your registration first</b>, then you can sign in.":""}</p><div class="flex flex-wrap gap-3"><button class="btn ghost" data-act="copyId" data-id="${esc(r.id)}">${ic("fa-copy")}Copy ID</button><button class="btn" data-act="gateIn" data-id="${esc(r.id)}">${ic("fa-right-to-bracket")}Go to sign in</button></div>`);
 });
+const GATE_ACT = {
+  gateIn(el){ const id=el.dataset.id; drawGate("in"); if(id&&$("#gId")){ $("#gId").value=id; $("#gPin").focus(); } }, gateUp(){ drawGate("up"); }, gateBack(){ drawGate(""); setTag($("#gateArt"),"You"); $("#gateText h1").focus({preventScroll:true}); },
+  copyId(el){ copy(el.dataset.id,"Student ID copied"); }
+};
 
 /* ================= HOME ================= */
 function announcements(){
   const tone = ["pink","turq","gold"];
-  return ANNOUNCEMENTS.length ? `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${ANNOUNCEMENTS.map((a,i)=>`<article class="card"><span class="tag ${tone[i%3]}">${a.label}</span><h3 class="h3 mt-3">${a.title}</h3><p class="mt-1 text-[15px] text-muted">${a.text}</p></article>`).join("")}</div>` : `<p class="text-muted">There are no announcements right now.</p>`;
+  const list = [...(cls?.messages||[]).map(m=>({label:niceDate(m.date),title:esc(m.title),text:esc(m.text).replace(/\n/g,"<br>")})), ...ANNOUNCEMENTS];
+  return list.length ? `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${list.map((a,i)=>`<article class="card"><span class="tag ${tone[i%3]}">${a.label}</span><h3 class="h3 mt-3">${a.title}</h3><p class="mt-1 text-[15px] text-muted">${a.text}</p></article>`).join("")}</div>` : `<p class="text-muted">There are no announcements right now.</p>`;
 }
 function renderHome(){
   const nx = nextLesson(), started = lessonsDone()>0;
@@ -1288,7 +1551,7 @@ function renderHome(){
     ["library","Open Resource Library","Tutorials and 10 printable reviewers","fa-book-bookmark","c-gold"],
     ["playground","Enter Design Playground","Mix colours, test type, get a brief","fa-shapes","c-lav"],
     ["assessments","Take Assessment","Quizzes with instant feedback","fa-list-check","c-navy"]];
-  const tag = esc(firstName().slice(0,12)), w = tag.length*10+26;
+  
   $("#p-home").innerHTML = `
   <div class="home-hero on-dark">
     <div class="grid gap-5 justify-items-start">
@@ -1299,20 +1562,7 @@ function renderHome(){
         <a class="btn glass min-h-[54px]" href="#playground">${ic("fa-shapes")}Try the playground</a>
       </div>
     </div>
-    <svg class="artboard" viewBox="0 0 520 430" aria-hidden="true">
-      <rect x="24" y="26" width="472" height="360" rx="10" fill="#fff"/>
-      <path d="M24 206V36a10 10 0 0 1 10-10h170a180 180 0 0 1-180 180z" fill="#FF4FA3"/>
-      <path d="M24 116V36a10 10 0 0 1 10-10h80a90 90 0 0 1-90 90z" fill="#FFC857"/>
-      <g class="spin-slow"><circle cx="392" cy="128" r="74" fill="#38D9E6"/><path d="M392 54a74 74 0 0 1 0 148z" fill="#17143B"/></g>
-      <path d="M496 386H316a180 180 0 0 1 180-180z" fill="#7957FF"/>
-      <path d="M316 386l90-90v90z" fill="#FFC857"/>
-      <text x="172" y="300" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="150" letter-spacing="-8" fill="#17143B" text-anchor="middle">Aa</text>
-      <path class="curve" d="M58 352C150 230 214 410 300 262S400 236 452 268" fill="none" stroke="#FF4FA3" stroke-width="4" stroke-linecap="round"/>
-      <g stroke="#7957FF" stroke-width="2" fill="#fff"><path d="M250 210l100 104" fill="none"/><circle cx="250" cy="210" r="5"/><circle cx="350" cy="314" r="5"/><rect x="293" y="255" width="14" height="14"/><rect x="51" y="345" width="14" height="14"/><rect x="445" y="261" width="14" height="14"/></g>
-      <g fill="none" stroke="#7957FF" stroke-width="2.5"><rect x="24" y="26" width="472" height="360"/><g fill="#fff">${[[24,26],[260,26],[496,26],[24,206],[496,206],[24,386],[260,386],[496,386]].map(([x,y])=>`<rect x="${x-6}" y="${y-6}" width="12" height="12"/>`).join("")}</g></g>
-      <rect x="210" y="398" width="100" height="25" rx="6" fill="#7957FF"/><text x="260" y="415" fill="#fff" font-family="DM Sans,sans-serif" font-weight="700" font-size="14" text-anchor="middle">472 × 360</text>
-      <g class="cursor-g"><path d="M408 306l0 30 8-8 12 0z" fill="#17143B" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><rect x="424" y="334" width="${w}" height="29" rx="9" fill="#17143B"/><text x="${424+w/2}" y="354" fill="#fff" font-family="DM Sans,sans-serif" font-weight="700" font-size="15" text-anchor="middle">${tag}</text></g>
-    </svg>
+    <div>${board()}</div>
   </div>
 
   <div class="mt-4 flex flex-wrap gap-x-7 gap-y-1 px-2 text-[15px] text-muted">
@@ -1333,15 +1583,16 @@ function renderHome(){
       <p class="max-w-[62ch] text-muted">No experience needed. Bring curiosity and a willingness to try things twice.</p>
       <div class="flex flex-wrap gap-3"><a class="btn" href="#curriculum/${nx.n}">${ic("fa-rocket")}${started?"Pick up where you left off":"Start Learning"}</a><a class="btn ghost" href="#instructor">Course and instructor details</a></div>
     </div>
-    <div class="relative min-h-[180px]" aria-hidden="true"><div class="absolute inset-0 [&>svg]:h-full [&>svg]:w-full">${tiles(8,5,5,[P.pink,P.blush,P.violet,P.gold,P.turq])}</div></div>
+    <div class="relative min-h-[180px]" aria-hidden="true"><div class="absolute inset-0 [&>svg]:h-full [&>svg]:w-full">${HEROART.curriculum()}</div></div>
   </div>`;
+  wireBoard($("#p-home"), firstName());
 }
 
 /* ================= CURRICULUM ================= */
 const SCHEDULE = [["Review and warm-up",15,P.gold],["Instructor-led lesson",30,"#A996FF"],["Guided practical activity",35,"#FF8FC4"],["Independent exercise",25,P.turq],["Presentation and feedback",10,"#FFDD98"],["Recap and assignment briefing",5,"#C9BCFF"]];
 const TABS = [["overview","Overview"],["slides","Quick slides"],["guide","Quick guide"],["notes","Study notes"],["practice","Class and practice"],["home","Do at home"],["samples","Sample projects"],["assignment","Assignment"],["check","Knowledge check"]];
 function renderCurriculum(){
-  $("#p-curriculum").innerHTML = hero("h-violet on-dark","Course Curriculum","Twelve sessions, two hours each. Open a session to read the lesson, follow the class plan and test what you know.",4,["#4527c4",P.violet,P.pink,P.gold,"#cfc4ff"],
+  $("#p-curriculum").innerHTML = hero("h-violet on-dark","Course Curriculum","Twelve sessions, two hours each. Open a session to read the lesson, follow the class plan and test what you know.","curriculum",["#4527c4",P.violet,P.pink,P.gold,"#cfc4ff"],
     `<div class="w-full max-w-[420px]"><div class="mb-2 flex justify-between text-[15px] font-bold"><span>${lessonsDone()} of ${SESSIONS.length} sessions completed</span></div><div class="bar" style="background:rgba(255,255,255,.25)"><i style="--w:${lessonsDone()/SESSIONS.length*100}%;--fill:var(--gold)"></i></div></div>`)
   + `<div class="grid grid-cols-1 gap-4">${SESSIONS.map(s=>sessionCard(s)).join("")}</div>`;
 }
@@ -1349,7 +1600,7 @@ function sessionCard(s){
   const open = openSession===s.n, done = prog.lessons[s.n];
   return `<article class="session ${open?"open":""}" id="s${s.n}">
     <button class="session-head" data-act="session" data-n="${s.n}" aria-expanded="${open}" ${open?`aria-controls="sb${s.n}"`:""}>
-      <span class="thumb">${tiles(s.n*37+5,3,3,s.colors)}</span>
+      <span class="thumb">${thumb(s.n)}</span>
       <span class="mid"><span class="text-[14px] font-bold text-violetink">Session ${s.n} · ${s.app}</span><span class="font-display text-[19px] font-bold leading-tight sm:text-[22px]">${s.title}</span><span class="hidden text-[15px] text-muted sm:block">${s.topics.split("|").slice(0,5).join(", ")}</span></span>
       <span class="end">${done?`<span class="tag green">${ic("fa-check")}<span>Completed</span></span>`:""}${ic("fa-chevron-down","chev")}</span>
     </button>${open?sessionBody(s):""}</article>`;
@@ -1519,7 +1770,7 @@ const costsHTML = () => `<section id="costs" class="mb-14 card sm:!p-9" style="s
   <div class="notice gold mt-5">${ic("fa-credit-card")}<p><b>Before you start a trial:</b> it usually asks for a payment card and charges you automatically when it ends. Set a reminder to cancel, and ask a parent or guardian first if you're under 18. Students can often get a discount. Plans change, so check the official website. This table was checked in ${COSTS.checked}.</p></div></section>`;
 function renderTools(){
   const p=$("#p-tools"); if(p.innerHTML) return;
-  p.innerHTML = hero("h-turq","Creative Tools & Design Playground","Every tool you need for the course, grouped by job. Pick a card to launch it in a new tab.",12,["#38D9E6","#17143B","#FFC857","#FFFFFF","#7957FF"],`<a class="btn navy" href="#playground">${ic("fa-shapes")}Open the Design Playground</a>`)
+  p.innerHTML = hero("h-turq","Creative Tools & Design Playground","Every tool you need for the course, grouped by job. Pick a card to launch it in a new tab.","tools",["#38D9E6","#17143B","#FFC857","#FFFFFF","#7957FF"],`<a class="btn navy" href="#playground">${ic("fa-shapes")}Open the Design Playground</a>`)
   + `<nav class="mb-10 flex flex-wrap gap-2" aria-label="Tool categories"><button class="btn sm" data-act="jump" data-to="costs">${ic("fa-piggy-bank")}Are they free?</button>${TOOLS.map((c,i)=>`<button class="btn sm ghost" data-act="jump" data-to="tc${i}">${ic(c.icon,"text-violet")}${c.cat}</button>`).join("")}</nav>`
   + TOOLS.map((c,i)=>`<section id="tc${i}" class="mb-14" style="scroll-margin-top:100px">
       <div class="mb-5 grid items-start gap-4 lg:grid-cols-[1fr_1.5fr] lg:gap-10"><h2 class="h2 flex items-center gap-4"><span class="chip-ic ${c.tone}">${ic(c.icon)}</span>${c.cat}</h2><p class="max-w-[72ch] text-[15px]">${c.learn}</p></div>
@@ -1528,7 +1779,7 @@ function renderTools(){
 
 /* ================= ASSIGNMENTS ================= */
 function deadline(a){
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(a.deadline||""); if(!m) return { text:a.deadline||"To be announced" };
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(cls?.deadlines?.[a.n]||a.deadline||""); if(!m) return { text:a.deadline||"To be announced" };
   const d = new Date(+m[1],m[2]-1,+m[3],23,59,59), days = Math.ceil((d-Date.now())/864e5)-1;
   return { text:d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}), late:days<0, days };
 }
@@ -1537,13 +1788,13 @@ const statusOf = n => prog.tasks[n]?.status || "Not started";
 let openTask = null;
 function taskCard(a){
   const st=statusOf(a.n), d=deadline(a), s=SESSIONS.find(x=>x.n===a.n);
-  return `<details class="acc session" id="a${a.n}" data-task="${a.n}" ${openTask===a.n?"open":""}><summary class="!items-stretch !p-0"><span class="relative w-[64px] flex-none overflow-hidden sm:w-[84px]"><span class="absolute inset-0 [&>svg]:h-full [&>svg]:w-full">${tiles(a.n*53+2,1,2,s.colors)}</span></span>
+  return `<details class="acc session" id="a${a.n}" data-task="${a.n}" ${openTask===a.n?"open":""}><summary class="!items-stretch !p-0"><span class="relative w-[64px] flex-none overflow-hidden sm:w-[84px]"><span class="absolute inset-0 [&>svg]:h-full [&>svg]:w-full">${thumb(a.n)}</span></span>
     <span class="grid flex-1 gap-1 py-4"><span class="text-[14px] font-bold text-pinkink">Assignment ${a.n} · Session ${a.n}</span><span class="font-display text-[19px] font-bold leading-tight">${a.title}</span><span class="flex flex-wrap gap-2 pt-1"><span class="tag ${stTone[st]}">${st}</span><span class="tag ${d.late&&st!=="Submitted"?"red":""}">${ic("fa-calendar")}${d.late&&st!=="Submitted"?"Overdue: ":""}${d.text}</span></span></span><span class="grid place-items-center pr-5">${ic("fa-chevron-down","chev")}</span></summary>
     <div class="grid gap-5 border-t-2 border-lav p-5 sm:p-6">
       <div><h3 class="h3 mb-3">Instructions</h3>${ol(a.steps)}</div>
       <div><h3 class="h3 mb-2">Learning objectives</h3>${ul(a.objectives)}</div>
       <table class="t"><tbody>${[["Required software",a.software],["Expected output",a.output],["Submission format",a.format],["Estimated time",a.time],["Deadline",d.text]].map(r=>`<tr><th scope="row" class="w-[38%]">${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</tbody></table>
-      <div class="field"><label for="st${a.n}">Submission status (your own record)</label><select class="input" id="st${a.n}" data-status="${a.n}">${STATUSES.map(x=>`<option ${x===st?"selected":""}>${x}</option>`).join("")}</select></div>
+      ${gradeBox(a.n)}<div class="field"><label for="st${a.n}">Submission status (your own record)</label><select class="input" id="st${a.n}" data-status="${a.n}">${STATUSES.map(x=>`<option ${x===st?"selected":""}>${x}</option>`).join("")}</select></div>
       <div class="flex flex-wrap gap-3"><button class="btn" data-act="submitFor" data-n="${a.n}">${ic("fa-paper-plane")}Submit this</button><button class="btn ghost" data-act="printTask" data-n="${a.n}">${ic("fa-print")}Print</button></div></div></details>`;
 }
 const viaForm = () => !!SUBMIT.googleFormUrl;
@@ -1551,7 +1802,7 @@ const today = () => { const d=new Date(); return new Date(d-d.getTimezoneOffset(
 function renderAssignments(){
   const p=$("#p-assignments");
   if(!p.innerHTML){
-    p.innerHTML = hero("h-pink","Work Assignments & Activities","One assignment follows each session. Open a card for instructions, then submit a link to your finished work.",9,[P.pink,P.navy,P.gold,P.blush,P.violet],`<div class="flex flex-wrap gap-3"><button class="btn navy" data-act="jump" data-to="submitBox">${ic("fa-paper-plane")}Submit an assignment</button><button class="btn ghost" data-act="printTasks">${ic("fa-print")}Print all assignments</button></div>`)
+    p.innerHTML = hero("h-pink","Work Assignments & Activities","One assignment follows each session. Open a card for instructions, then submit a link to your finished work.","assignments",[P.pink,P.navy,P.gold,P.blush,P.violet],`<div class="flex flex-wrap gap-3"><button class="btn navy" data-act="jump" data-to="submitBox">${ic("fa-paper-plane")}Submit an assignment</button><button class="btn ghost" data-act="printTasks">${ic("fa-print")}Print all assignments</button></div>`)
     + `<div id="taskGrid" class="grid items-start gap-4 lg:grid-cols-2"></div>
     <section id="submitBox" class="mt-14 grid gap-6 lg:grid-cols-[1.4fr_1fr]" style="scroll-margin-top:100px">
       <form id="subForm" class="card grid gap-5 sm:!p-9" novalidate><h2 class="h2">Submit your assignment</h2>
@@ -1568,13 +1819,16 @@ function renderAssignments(){
         <button class="btn justify-self-start" id="subBtn">${ic("fa-paper-plane")}Submit Assignment</button><div id="subMsg" role="status"></div></form>
       <div class="grid content-start gap-5">
         <div class="card"><h3 class="h3 mb-3">Share your Google Drive file</h3>${ol(["Upload your file to <a class=\"font-bold underline\" href=\"https://drive.google.com\" target=\"_blank\" rel=\"noopener noreferrer\">Google Drive</a>.","Right-click the file, choose <b>Share</b>, then <b>Share</b> again.","Under <b>General access</b>, change Restricted to <b>Anyone with the link</b>.","Keep the role as <b>Viewer</b>.","Choose <b>Copy link</b> and paste it into the form.","Test it: open the link in a private or incognito window. If it asks you to sign in, check step 3."])}</div>
-        <div class="notice gold">${ic("fa-circle-info")}<p><b>Where your submission goes.</b> ${viaForm()?"The button opens Ms. Maria's Google Form. Your work is submitted only when you press Submit inside that form.":"Your details are emailed to Ms. Maria through FormSubmit, an outside service."} This website has no database and doesn't keep your files. The status on each card is a personal note saved in this browser. Always keep your own copy.</p></div></div></section>`;
-    $("#fName").value=student.name; $("#fEmail").value=student.email; $("#fBatch").value=student.batch; $("#fDate").value=today();
+        <div class="notice gold">${ic("fa-circle-info")}<p><b>Where your submission goes.</b> ${live()?"Your title, description and link are saved in Ms. Maria's Google Sheet, and her grade and feedback appear on the assignment card. Your file stays in your own Google Drive. Always keep your own copy.":viaForm()?"The button opens Ms. Maria's Google Form. Your work is submitted only when you press Submit inside that form.":"Your details are emailed to Ms. Maria through FormSubmit, an outside service."}${live()?"":" This website has no database and doesn't keep your files. The status on each card is a personal note saved in this browser. Always keep your own copy."}</p></div></div></section>`;
+    $("#fName").value=student.name; $("#fEmail").value=student.email; $("#fBatch").value=student.batch; $("#fDate").value=today(); if(live()) ["fName","fEmail","fBatch","fDate"].forEach(i=>$("#"+i).readOnly=true);
     $("#subForm").addEventListener("submit", submitTask);
   }
   $("#taskGrid").innerHTML = ASSIGNMENTS.map(taskCard).join("");
 }
 function setStatus(n, status, extra={}){ prog.tasks[n] = {...prog.tasks[n], ...extra, status}; saveProg(); if($("#taskGrid")) $("#taskGrid").innerHTML = ASSIGNMENTS.map(taskCard).join(""); }
+
+let lastSub = {};
+const gradeBox = n => { const g=cls?.grades?.[n]; if(!g) return ""; const fb=g.feedback?`<br>${esc(g.feedback).replace(/\n/g,"<br>")}`:""; return g.status==="New" ? `<div class="notice">${ic("fa-inbox")}<p><b>Received ${niceDate(g.date)}.</b> Waiting for Ms. Maria to check "${esc(g.title)}".</p></div>` : `<div class="notice ${g.status==="Revise"?"gold":"ok"}">${ic(g.status==="Revise"?"fa-rotate-left":"fa-star")}<p><b>${g.status==="Revise"?"Please revise and submit again":"Graded"}${g.grade!==""?`: ${esc(g.grade)} of 100`:""}.</b>${fb}</p></div>`; };
 
 /* Sends data by email through FormSubmit. Returns {ok, msg}. */
 async function sendMail(data){
@@ -1602,6 +1856,15 @@ async function submitTask(e){
   miss.forEach(m=>$("#"+m[0]).setAttribute("aria-invalid",!m[1]));
   const bad = miss.find(m=>!m[1]); $("#subErr").textContent = bad ? bad[2] : ""; if(bad) return $("#"+bad[0]).focus();
   const label=`${a.n}. ${a.title}`, rec={ title:g("fTitle"), date:g("fDate") };
+  if(live()){
+    const b=$("#subBtn"), sig=[n,g("fTitle"),g("fDesc"),url.href].join("|"); if(lastSub.sig!==sig) lastSub={sig,id:newId("W")};
+    b.disabled=true; b.innerHTML=ic("fa-solid fa-spinner fa-spin")+"Sending"; $("#subMsg").innerHTML="";
+    const r=await api({action:"submit",token:student.token,id:lastSub.id,n,task:a.title,title:g("fTitle"),text:g("fDesc"),link:url.href});
+    b.disabled=false; b.innerHTML=ic("fa-paper-plane")+"Submit Assignment";
+    if(!r.ok){ $("#subMsg").innerHTML=badBox("Not sent",r.message); return; }
+    lastSub={}; cls=r; setStatus(n,"Submitted",rec); ["fTitle","fDesc","fLink","fTask"].forEach(i=>$("#"+i).value="");
+    $("#subMsg").innerHTML=`<div class="notice ok">${ic("fa-circle-check")}<p><b>Saved for Ms. Maria.</b> ${esc(label)} is submitted. Keep your file shared until it has been graded.</p></div>`; return;
+  }
   if(viaForm()){
     const u=new URL(SUBMIT.googleFormUrl), F=SUBMIT.googleFormFields, v={ name:g("fName"), email:g("fEmail"), batch:g("fBatch"), assignment:label, title:g("fTitle"), description:g("fDesc"), link:url.href, date:g("fDate") };
     let filled=false; for(const k in v) if(F[k]){ u.searchParams.set(F[k],v[k]); filled=true; } if(filled) u.searchParams.set("usp","pp_url");
@@ -1624,7 +1887,7 @@ const CATS=["All","Design Fundamentals","Software Tutorials","Design Inspiration
 const catTone={"Design Fundamentals":["c-violet","" ],"Software Tutorials":["c-turq","turq"],"Design Inspiration":["c-pink","pink"],"Study Guides":["c-gold","gold"]};
 function renderLibrary(){
   const p=$("#p-library"); if(p.innerHTML) return;
-  p.innerHTML = hero("h-gold","Creative Library and Resource Directory","Search short lessons, official tutorials, places to find ideas, and ten reviewers you can print.",31,[P.gold,P.pink,P.navy,"#fff",P.violet])
+  p.innerHTML = hero("h-gold","Creative Library and Resource Directory","Search short lessons, official tutorials, places to find ideas, and ten reviewers you can print.","library",[P.gold,P.pink,P.navy,"#fff",P.violet])
   + `<div class="mb-7 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end"><div class="field"><label for="libS">Search the library</label><input class="input" id="libS" type="search" placeholder="Try kerning, export or Photoshop"></div><div class="seg" role="group" aria-label="Filter by category">${CATS.map(c=>`<button data-act="libCat" data-c="${c}" aria-pressed="${c===libC}">${c}</button>`).join("")}</div></div>
   <p id="libN" class="mb-4 text-[15px] text-muted" role="status"></p><div id="libG" class="grid items-start gap-4 md:grid-cols-2 lg:grid-cols-3"></div>`;
   $("#libS").addEventListener("input",e=>{libQ=e.target.value;drawLib()}); drawLib();
@@ -1670,7 +1933,7 @@ const BRIEF={
 let brief=null, glossQ="";
 function renderPlayground(){
   const p=$("#p-playground"); if(p.innerHTML) return;
-  p.innerHTML = hero("h-play on-dark","Interactive Design Playground","No sign-up, no wrong answers. Mix a palette, set some type, take on a brief and look up the words you don't know.",44,[P.pink,P.gold,P.turq,"#5c3ae6","#fff"],`<div class="flex flex-wrap gap-2">${[["pgC","Colour"],["pgT","Typography"],["pgB","Design brief"],["pgG","Glossary"]].map(x=>`<button class="btn sm glass" data-act="jump" data-to="${x[0]}">${x[1]}</button>`).join("")}</div>`)
+  p.innerHTML = hero("h-play on-dark","Interactive Design Playground","No sign-up, no wrong answers. Mix a palette, set some type, take on a brief and look up the words you don't know.","playground",[P.pink,P.gold,P.turq,"#5c3ae6","#fff"],`<div class="flex flex-wrap gap-2">${[["pgC","Colour"],["pgT","Typography"],["pgB","Design brief"],["pgG","Glossary"]].map(x=>`<button class="btn sm glass" data-act="jump" data-to="${x[0]}">${x[1]}</button>`).join("")}</div>`)
   + `<section id="pgC" class="card sm:!p-8" style="scroll-margin-top:100px"><div class="mb-5 flex flex-wrap items-end justify-between gap-4"><div><h2 class="h2">Colour Palette Explorer</h2><p class="text-muted">Type a HEX code, open the colour picker, or let chance decide. Lock the colours you want to keep.</p></div><div class="flex flex-wrap gap-2"><button class="btn" data-act="palRandom">${ic("fa-shuffle")}Random palette</button><button class="btn ghost" data-act="palCopy">${ic("fa-copy")}Copy all</button></div></div>
       <div id="swatches" class="swatches"></div>
       <div class="mt-6 grid gap-7 lg:grid-cols-[1.2fr_1fr]"><div class="grid content-start gap-5"><div class="field"><label for="palBase">Base colour for harmonies</label><select class="input" id="palBase"></select></div><div class="grid gap-2"><span class="lab">Build a harmony from the base colour</span><div class="flex flex-wrap gap-2">${Object.keys(HARM).map(h=>`<button class="btn sm ghost" data-act="harmony" data-h="${h}">${h}</button>`).join("")}</div></div><div id="palComp"></div></div><div id="palPrev"></div></div></section>
@@ -1735,7 +1998,7 @@ const isRight = (q,a) => q.type==="blank" ? q.answers.some(x=>norm(x)===norm(a))
 const answerOf = q => q.type==="blank" ? q.answers[0][0].toUpperCase()+q.answers[0].slice(1) : q.options[0];
 const clock = ms => { const s=Math.max(0,Math.ceil(ms/1000)); return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
 function renderAssess(){
-  $("#p-assessments").innerHTML = hero("h-navy on-dark","Assessment Center","Check what you know, see why each answer is right, and send your result to Ms. Maria.",17,[P.violet,P.navy,P.turq,P.pink,P.gold])
+  $("#p-assessments").innerHTML = hero("h-navy on-dark","Assessment Center","Check what you know, see why each answer is right, and send your result to Ms. Maria.","assessments",[P.violet,P.navy,P.turq,P.pink,P.gold])
   + `<div class="mb-6 grid gap-4 md:grid-cols-2">${Object.entries(QUIZZES).map(([k,q])=>{const b=prog.quizzes[k];return `<button class="card text-left transition hover:-translate-y-1" data-act="pickQuiz" data-q="${k}" aria-pressed="${quizId===k}" style="${quizId===k?"box-shadow:inset 0 0 0 3px var(--violet),var(--shadow)":""}"><span class="flex items-start justify-between gap-3"><span class="font-display text-[22px] font-bold">${q.title}</span>${b?`<span class="tag ${b.best>=q.pass?"green":"gold"}">Best ${b.best}%</span>`:`<span class="tag grey">Not taken</span>`}</span><span class="mt-1 block text-[15px] text-muted">${q.blurb}</span><span class="mt-3 flex gap-2"><span class="tag turq">${ic("fa-clock")}${q.minutes} minutes</span><span class="tag">${ic("fa-circle-question")}${q.questions.length} questions</span></span></button>`}).join("")}</div>
   <div id="quizBox"></div>
   <h2 class="h2 mb-2 mt-14">Session knowledge checks</h2><p class="mb-5 text-muted">Three questions for each session, with no time limit.</p>
@@ -1748,8 +2011,8 @@ function drawQuiz(){
   if(st.phase==="idle"){ box.innerHTML=`<div class="card grid justify-items-start gap-4 sm:!p-9"><h2 class="h2">${Q.title}</h2>${ul([`You have <b>${Q.minutes} minutes</b>. The timer starts when you press Start and keeps running if you visit another page.`,"When time runs out, your answers are submitted automatically.","Stuck? Every question has a hint, and hints don't cost points.",`The target score is <b>${Q.pass}%</b>. You can try again as often as you like.`,"Closing or reloading the page ends the attempt."])}<button class="btn text-[17px]" data-act="startQuiz">${ic("fa-play")}Start quiz</button></div>`; return; }
   const done=st.phase==="done", r=st.result;
   box.innerHTML = (done?`<div class="card mb-5 grid gap-6 sm:!p-9 md:grid-cols-[auto_1fr] md:items-center" id="quizResult" tabindex="-1">${ring(r.pct,150)}<div class="grid justify-items-start gap-3"><h2 class="h2">${r.pct>=Q.pass?"Well done, "+esc(firstName())+"!":"Good effort. Let's review."}</h2><p>You answered <b>${r.score} of ${Q.questions.length}</b> correctly (${r.pct}%), with ${Q.questions.length-r.score} incorrect. ${r.timeUp?"Time ran out, so your answers were submitted for you. ":""}${r.pct>=Q.pass?"You reached the target score.":`The target is ${Q.pass}%. Read the explanations below, then try again.`}</p>
-      <div class="flex flex-wrap gap-3"><button class="btn" id="mailBtn" data-act="mailQuiz" ${st.sent?"disabled":""}>${ic("fa-envelope")}${st.sent?"Sent to Ms. Maria":"Email results to Ms. Maria"}</button><button class="btn ghost" data-act="printQuiz">${ic("fa-print")}Print summary</button><button class="btn ghost" data-act="resetQuiz">${ic("fa-rotate-left")}Reset and try again</button></div>
-      <p class="hint">Emailing sends your name, email, batch, score and answers to Ms. Maria through FormSubmit, an outside service. Nothing is shown publicly. The first message may wait until she verifies her address with FormSubmit.</p><div id="mailMsg" class="w-full" role="status"></div></div></div>`
+      <div class="flex flex-wrap gap-3">${live()?"":`<button class="btn" id="mailBtn" data-act="mailQuiz" ${st.sent?"disabled":""}>${ic("fa-envelope")}${st.sent?"Sent to Ms. Maria":"Email results to Ms. Maria"}</button>`}<button class="btn ghost" data-act="printQuiz">${ic("fa-print")}Print summary</button><button class="btn ghost" data-act="resetQuiz">${ic("fa-rotate-left")}Reset and try again</button></div>
+      ${live()?`<p id="quizSaved" class="text-[15px]">${quizSavedText()}</p>`:`<p class="hint">Emailing sends your name, email, batch, score and answers to Ms. Maria through FormSubmit, an outside service. Nothing is shown publicly. The first message may wait until she verifies her address with FormSubmit.</p>`}<div id="mailMsg" class="w-full" role="status"></div></div></div>`
     :`<div class="sticky top-[84px] z-10 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-navy px-5 py-3 text-white on-dark"><div class="flex items-center gap-3">${ic("fa-stopwatch","text-gold text-[20px]")}<span class="timer" id="timer" role="timer" aria-label="Time remaining">${clock(st.end-Date.now())}</span></div><span id="answered" class="text-[15px]"></span></div>`)
   + `<form id="quizForm" class="grid gap-4">${Q.questions.map((q,i)=>{const a=st.ans[i], ok=done&&isRight(q,a), opts=q.options&&shuffle(q.options,st.seed+i*7);
       const stem = q.type==="blank" ? q.q.split(/_{3,}/).map(esc).join(`<span class="mx-1 inline-block w-[90px] border-b-2 border-violet" aria-label="blank"></span>`) : esc(q.q);
@@ -1772,6 +2035,7 @@ function finish(k,timeUp){
   const Q=QUIZZES[k], st=quiz[k], score=Q.questions.filter((q,i)=>isRight(q,st.ans[i])).length, pct=Math.round(score/Q.questions.length*100), old=prog.quizzes[k];
   st.phase="done"; st.sent=false; st.result={score,pct,timeUp,when:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})};
   prog.quizzes[k]={ best:Math.max(pct,old?.best||0), last:pct, score, total:Q.questions.length, when:st.result.when, tries:(old?.tries||0)+1 }; saveProg();
+  sendQuiz(Q.title, score, Q.questions.length, timeUp, Q.questions.map((q,i)=>`${i+1}. ${st.ans[i]||"(blank)"} [${isRight(q,st.ans[i])?"correct":"wrong"}]`).join(" | "));
   if(timeUp) toast("Time is up. Your answers have been submitted.");
   if(!$("#p-assessments").hidden){ if(k===quizId){ renderAssess(); $("#quizResult").scrollIntoView({block:"start"}); $("#quizResult").focus({preventScroll:true}); } else renderAssess(); }
 }
@@ -1792,7 +2056,7 @@ function badges(){
 function renderProgress(){
   const l=lessonsDone(), t=tasksDone(), N=SESSIONS.length, M=ASSIGNMENTS.length, c=completion(), B=badges();
   const bar=(label,v,max,fill)=>`<div><div class="mb-1 flex justify-between text-[15px]"><b>${label}</b><span>${v} of ${max}</span></div><div class="bar" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${v}"><i style="--w:${v/max*100}%;--fill:${fill}"></i></div></div>`;
-  $("#p-progress").innerHTML = hero("h-prog","My Learning Progress",`${esc(student.name)}, here's how far you've come.`,26,[P.turq,P.violet,P.navy,"#fff",P.pink],`<button class="btn navy" data-act="printReport">${ic("fa-print")}Print progress report</button>`)
+  $("#p-progress").innerHTML = hero("h-prog","My Learning Progress",`${esc(student.name)}, here's how far you've come.`,"progress",[P.turq,P.violet,P.navy,"#fff",P.pink],`<button class="btn navy" data-act="printReport">${ic("fa-print")}Print progress report</button>`)
   + `<div class="grid gap-5 lg:grid-cols-[auto_1fr]"><div class="card grid place-items-center gap-2 !px-10 text-center">${ring(c,190)}<b class="font-display text-[18px]">Course completion</b><span class="hint">Sessions 50%, assignments 40%,<br>assessments 10%</span></div>
     <div class="grid gap-5"><div class="grid grid-cols-2 gap-4 md:grid-cols-5">${[[N,"Total sessions","c-violet","fa-layer-group"],[l,"Completed sessions","c-turq","fa-check"],[N-l,"Pending sessions","c-lav","fa-hourglass"],[t,"Completed assignments","c-pink","fa-paper-plane"],[M-t,"Pending assignments","c-gold","fa-clipboard"]].map(s=>`<div class="stat ${s[2]}"><b>${s[0]}</b><span>${s[1]}</span>${ic(s[3])}</div>`).join("")}</div>
     <div class="card grid gap-5">${bar("Sessions",l,N,"linear-gradient(90deg,#7957FF,#38D9E6)")}${bar("Assignments",t,M,"linear-gradient(90deg,#FF4FA3,#FFC857)")}${bar("Knowledge checks",Object.keys(prog.checks).length,N,"linear-gradient(90deg,#FF4FA3,#7957FF)")}</div></div></div>
@@ -1802,14 +2066,14 @@ function renderProgress(){
     <div class="card"><h2 class="h2 mb-4">Assignments</h2><div class="flex flex-wrap gap-2">${ASSIGNMENTS.map(a=>`<a class="tag ${stTone[statusOf(a.n)]} !min-h-[38px] no-underline" href="#assignments" data-act="openTask" data-n="${a.n}">${statusOf(a.n)==="Submitted"?ic("fa-check"):""}${a.n}. ${a.title}</a>`).join("")}</div></div></div></div>
 
   <h2 class="h2 mb-5 mt-12">Badges <span class="text-muted">${B.filter(b=>b[4]).length} of ${B.length}</span></h2><div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">${B.map(b=>`<div class="badge ${b[4]?"":"locked"}" style="--b:${b[3]}"><span class="med">${ic(b[4]?b[2]:"fa-lock")}</span><b class="font-display text-[16px]">${b[0]}</b><span>${b[1]}</span><span class="sr-only">${b[4]?"Earned":"Locked"}</span></div>`).join("")}</div>
-  <div class="notice mt-10">${ic("fa-circle-info")}<div class="grid justify-items-start gap-3"><p><b>Your progress lives in this browser only.</b> It's saved with localStorage under the email you registered. It doesn't follow you to another phone or computer, it disappears if you clear your browsing data, and anyone using this browser could change it. This is a personal tracker, not a secure account or an official grade record.</p><button class="btn sm ghost" data-act="wipe">${ic("fa-trash-can")}Reset my progress</button></div></div>`;
+  <div class="notice mt-10">${ic("fa-circle-info")}<div class="grid justify-items-start gap-3">${live()?`<p><b>Your progress is saved in the class record.</b> It goes to Ms. Maria's Google Sheet and follows you to any phone or computer where you sign in. Session ticks are your own record. Official grades come from Ms. Maria.</p>`:`<p><b>Your progress lives in this browser only.</b> It's saved with localStorage under the email you registered. It doesn't follow you to another phone or computer, it disappears if you clear your browsing data, and anyone using this browser could change it. This is a personal tracker, not a secure account or an official grade record.</p>`}<button class="btn sm ghost" data-act="wipe">${ic("fa-trash-can")}Reset my progress</button></div></div>`;
 }
 
 /* ================= INSTRUCTOR ================= */
 function renderInstructor(){
   const phases=[["1–2","Foundations"],["3–4","Canva"],["5–6","Adobe Express and branding"],["7–8","Photoshop"],["9–10","InDesign"],["11–12","After Effects and portfolio"]];
   const block=(t,i,b)=>`<section class="card"><h2 class="h3 mb-3 flex items-center gap-3">${ic(i,"text-violet")}${t}</h2>${b}</section>`;
-  $("#p-instructor").innerHTML = hero("h-blush",`Instructor: ${COURSE.instructor}`,COURSE.overview,61,[P.blush,P.pink,P.violet,P.gold,P.navy])
+  $("#p-instructor").innerHTML = hero("h-blush",`Instructor: ${COURSE.instructor}`,COURSE.overview,"instructor",[P.blush,P.pink,P.violet,P.gold,P.navy])
   + `<h2 class="h2 mb-5">Announcements</h2>${announcements()}
   <div class="mt-10 gap-5 lg:columns-2 [&>*]:mb-5 [&>*]:break-inside-avoid">${block("Learning objectives","fa-bullseye",ul(COURSE.objectives))}
     ${block("Course structure","fa-sitemap",`<table class="t"><thead><tr><th>Sessions</th><th>Focus</th></tr></thead><tbody>${phases.map(p=>`<tr><td class="whitespace-nowrap"><b>${p[0]}</b></td><td>${p[1]}</td></tr>`).join("")}</tbody></table>`)}
@@ -1817,7 +2081,7 @@ function renderInstructor(){
     ${block("Final project requirements","fa-trophy",ul(COURSE.finalProject))}
     ${block("Assignment guidelines","fa-clipboard-check",ul(COURSE.assignmentGuidelines))}
     ${block("Assessment guidelines","fa-list-check",ul(COURSE.assessmentGuidelines))}</div>
-  <div class="notice mt-8">${ic("fa-pen-to-square")}<p><b>For the instructor:</b> announcements, deadlines and questions are edited in the source of index.html (search for "EDIT"). Students see a change only after the updated file is uploaded to GitHub and GitHub Pages has redeployed it.</p></div>`;
+  <div class="notice mt-8">${ic("fa-pen-to-square")}<p><b>For the instructor:</b> announcements and deadlines can be changed in the <a class="font-bold underline" href="#teacher">Teacher Portal</a> once the Google Sheet is connected. Lessons and questions are edited in the source of index.html (search for "EDIT"), and students see those changes after the updated file is on GitHub.</p></div>`;
 }
 
 /* ================= PRINTING ================= */
@@ -1832,12 +2096,74 @@ const guideHTML = g => `<p>${g.intro}</p>${ptab(g.rows)}<h2>Tips</h2>${pl(g.tips
 const taskHTML = a => `${ptab([["Session",`${a.n}: ${SESSIONS.find(s=>s.n===a.n).title}`],["Deadline",deadline(a).text],["Estimated time",a.time],["Required software",a.software],["Expected output",a.output],["Submission format",a.format]])}<h2>Learning objectives</h2>${pl(a.objectives)}<h2>Instructions</h2>${pl(a.steps,"ol")}`;
 const lessonHTML = s => `<p>${s.intro}</p><h2>Learning objectives</h2>${pl(s.objectives)}<h2>Study notes</h2>${s.notes.map(n=>`<h3>${n[0]}</h3><p>${n[1]}</p>${n[2]?pl(n[2]):""}`).join("")}<h2>Key concepts</h2>${ptab(s.concepts)}<h2>Class schedule (120 minutes)</h2>${ptab(SCHEDULE.map(x=>[x[0],x[1]+" minutes"]))}<h2>Instructor demonstration</h2>${pl(s.demo,"ol")}<h2>Guided practical activity</h2>${pl(s.guided,"ol")}<h2>Independent exercise</h2>${pl(s.exercise,"ol")}<h2>Expected deliverable</h2><p>${s.deliverable}</p><h2>Assignment ${s.n}: ${ASSIGNMENTS.find(a=>a.n===s.n).title}</h2>${pl(ASSIGNMENTS.find(a=>a.n===s.n).steps,"ol")}<h2>Learning resources</h2>${pl(s.resources.map(r=>r[0]+": "+r[1]))}`;
 
+/* ================= TEACHER PORTAL =================
+   Everything here comes from the Google Sheet and needs the teacher key, which the Apps Script
+   checks on every request. The key is never written in this file. */
+let T_ = null, tTab = "students", tBatch = "", tOpen = null;
+const tKey = () => session.get("gdsh-teacher");
+const tStat = s => s==="Pending"||s==="New" ? "gold" : s==="Active"||s==="Graded" ? "green" : "grey";
+const safeUrl = u => /^https?:\/\//i.test(u) ? u : "#teacher";
+async function tCall(extra={}, done=""){
+  const r = await api({ action:"teacher", key:tKey(), ...extra });
+  if(r.ok){ T_ = r; drawTeach(); if(done) toast(done); return true; }
+  if(r.error==="auth"||r.error==="nokey"||r.error==="locked"){ session.del("gdsh-teacher"); T_=null; renderTeach(r.message); } else toast(r.message);
+  return false;
+}
+function renderTeach(err=""){
+  const m=$("#teachMain");
+  if(!live()){ m.innerHTML = hero("h-navy on-dark","Teacher Portal","Approve students, grade assignments, read quiz results and post announcements.","teacher",[])+`<div class="card grid max-w-[760px] gap-4 sm:!p-9"><h2 class="h2">Connect your Google Sheet first</h2><p>The portal reads your own class record, the same way CNA StudySphere does. Setting it up takes one Google Sheet and one copy and paste.</p>${ol(["Open <b>apps-script/SETUP-GUIDE.md</b> in the GitHub repository and follow the steps.","Copy the web app address that Google gives you.","Paste it into <b>classRecordUrl</b> in EDIT 3 of index.html."])}</div>`; return; }
+  if(!tKey()){ m.innerHTML = `<div class="home-hero on-dark"><form id="tForm" class="gate-card grid gap-4" novalidate><h1 class="!text-[32px] !leading-tight">Teacher Portal</h1><p class="text-muted">Type the teacher key from the Settings tab of your Google Sheet.</p>${inp("tK","Teacher key",'type="password" autocomplete="current-password" maxlength="80"')}<div id="tMsg">${err?badBox("Not opened",err):""}</div><button class="btn justify-self-start">${ic("fa-unlock")}Open the portal</button></form><div class="hidden overflow-hidden rounded-3xl lg:block">${HEROART.teacher()}</div></div>`; $("#tK").focus(); return; }
+  if(T_) drawTeach(); else { m.innerHTML=`<p class="p-10 text-center text-muted">${ic("fa-solid fa-spinner fa-spin")} Opening your class record</p>`; tCall(); }
+}
+const tIn = x => !tBatch || x.batch===tBatch;
+const tEmpty = t => `<p class="card text-muted">${t}</p>`;
+function drawTeach(){
+  if($("#teach").hidden) return;
+  const S=T_.students.filter(tIn), wait=S.filter(s=>s.status==="Pending"), act=S.filter(s=>s.status==="Active"), wk=T_.work.filter(tIn), nw=wk.filter(w=>w.status==="New"), qz=T_.quiz.filter(tIn);
+  const tabs=[["students","Students",wait.length],["work","Submissions",nw.length],["quiz","Quiz results",0],["news","Announcements",0],["dates","Deadlines",0],["batches","Batches",0]];
+  const body = { students:()=>tStudents(S,wait), work:()=>tWork(wk), quiz:()=>tQuiz(qz), news:tNews, dates:tDates, batches:tBatches }[tTab]();
+  $("#teachMain").innerHTML = `<div class="mb-6 flex flex-wrap items-end justify-between gap-4"><h1 class="text-[36px]">Teacher Portal</h1><div class="flex flex-wrap items-end gap-3"><div class="field"><label for="tB">Batch</label><select class="input" id="tB"><option value="">All batches</option>${T_.batches.map(b=>`<option ${b.name===tBatch?"selected":""}>${esc(b.name)}</option>`).join("")}</select></div><button class="btn ghost" data-act="tRefresh">${ic("fa-rotate")}Refresh</button><button class="btn ghost" data-act="tOut">Lock portal</button></div></div>
+  <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">${[[act.length,"Active students","c-violet","fa-users"],[wait.length,"Waiting for approval","c-gold","fa-user-clock"],[nw.length,"Submissions to grade","c-pink","fa-inbox"],[act.length?Math.round(act.reduce((a,s)=>a+s.course,0)/act.length)+"%":"0%","Average progress","c-turq","fa-chart-line"]].map(s=>`<div class="stat ${s[2]}"><b>${s[0]}</b><span>${s[1]}</span>${ic(s[3])}</div>`).join("")}</div>
+  <div class="mb-6 flex flex-wrap gap-2">${tabs.map(t=>`<button class="btn sm ${t[0]===tTab?"navy":"ghost"}" data-act="tTab" data-t="${t[0]}" aria-pressed="${t[0]===tTab}">${t[1]}${t[2]?` <span class="tag gold !py-0">${t[2]}</span>`:""}</button>`).join("")}</div><div class="grid gap-4">${body}</div>`;
+}
+function tStudents(S,wait){
+  const rest=S.filter(s=>s.status!=="Pending");
+  return (wait.length?`<section class="card"><div class="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 class="h3">Waiting for approval</h2><button class="btn sm" data-act="tApprove" data-id="">Approve all ${wait.length}</button></div>${wait.map(s=>`<div class="flex flex-wrap items-center justify-between gap-3 border-t border-lav py-3"><div><b>${esc(s.name)}</b> <span class="tag">${esc(s.id)}</span><p class="break-all text-[15px] text-muted">${esc(s.batch)} · ${esc(s.email)} · ${esc(s.phone)}</p></div><span class="flex gap-2"><button class="btn sm" data-act="tApprove" data-id="${esc(s.id)}">Approve</button><button class="btn sm ghost" data-act="tDecline" data-id="${esc(s.id)}" data-name="${esc(s.name)}">Decline</button></span></div>`).join("")}</section>`:"")
+  + (rest.length?`<section class="card"><div class="scroll-x"><table class="t min-w-[860px]"><thead><tr><th>ID</th><th>Name</th><th>Batch</th><th>Contact</th><th>Progress</th><th>Last active</th><th>Status</th><th></th></tr></thead><tbody>${rest.map(s=>`<tr><td><b>${esc(s.id)}</b></td><td>${esc(s.name)}</td><td>${esc(s.batch)}</td><td>${esc(s.email)}<br>${esc(s.phone)}</td><td>${s.course}%<br><span class="hint">${s.sessions} of ${SESSIONS.length} sessions</span></td><td>${niceDate(s.last)||"Never"}</td><td><span class="tag ${tStat(s.status)}">${s.status}</span></td><td><button class="btn sm ghost" data-act="tEdit" data-id="${esc(s.id)}">Edit</button></td></tr>${tOpen===s.id?`<tr><td colspan="8"><form data-tf="student" data-id="${esc(s.id)}" class="grid gap-3 rounded-2xl bg-lav p-4 sm:grid-cols-3">${tf("name","Name",s.name)}${tf("email","Email",s.email)}${tf("phone","Contact number",s.phone)}${tsel("batch","Batch",T_.batches.map(b=>b.name),s.batch)}${tsel("status","Status",["Active","Off"],s.status)}${tf("pin","New PIN (empty = keep)","",'maxlength="4" inputmode="numeric"')}<div class="flex gap-2 sm:col-span-3"><button class="btn sm">Save student</button><button type="button" class="btn sm ghost" data-act="tEdit" data-id="">Cancel</button></div></form></td></tr>`:""}`).join("")}</tbody></table></div></section>`:wait.length?"":tEmpty("No students yet. Share the class code from the Batches tab so that they can register."));
+}
+const tf = (n,l,v="",x="") => `<label class="field"><span class="lab">${l}</span><input class="input" name="${n}" value="${esc(v)}" ${x}></label>`;
+const tsel = (n,l,o,v) => `<label class="field"><span class="lab">${l}</span><select class="input" name="${n}">${[...new Set([...o,...(v?[v]:[])])].map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
+const tWork = wk => wk.length ? wk.map(w=>`<details class="card acc" ${w.status==="New"?"open":""}><summary class="!p-0"><span><b class="font-display text-[18px]">${esc(w.name)}</b> <span class="tag ${tStat(w.status)}">${esc(w.status)}${w.grade?": "+esc(w.grade):""}</span><span class="block text-[15px] text-muted">Assignment ${w.n}: ${ASSIGNMENTS.find(a=>a.n===w.n)?.title||""} · ${esc(w.batch)} · ${niceDate(w.date)}</span></span>${ic("fa-chevron-down","chev")}</summary>
+    <div class="mt-4 grid gap-4 lg:grid-cols-2"><div class="grid content-start justify-items-start gap-3"><h3 class="h3">${esc(w.title)}</h3><p class="whitespace-pre-wrap">${esc(w.text)}</p>${ext("Open project",safeUrl(w.link),"btn sm")}</div>
+    <form data-tf="grade" data-id="${esc(w.id)}" class="grid gap-3 rounded-2xl bg-lav p-4"><div class="grid gap-3 sm:grid-cols-2">${tf("grade","Grade (0 to 100)",w.grade,'inputmode="decimal" maxlength="5"')}${tsel("status","Result",["Graded","Revise"],w.status==="Revise"?"Revise":"Graded")}</div><label class="field"><span class="lab">Feedback for the student</span><textarea class="input" name="feedback" rows="3" maxlength="1500">${esc(w.feedback)}</textarea></label><button class="btn sm justify-self-start">Save grade</button></form></div></details>`).join("") : tEmpty("No assignments have been submitted yet.");
+const tQuiz = qz => qz.length ? `<section class="card"><div class="scroll-x"><table class="t min-w-[720px]"><thead><tr><th>Date</th><th>Student</th><th>Batch</th><th>Quiz</th><th>Score</th><th>Answers</th></tr></thead><tbody>${qz.slice(0,300).map(q=>`<tr><td class="whitespace-nowrap">${niceDate(q.date)}</td><td><b>${esc(q.name)}</b><br><span class="hint">${esc(q.sid)}</span></td><td>${esc(q.batch)}</td><td>${esc(q.quiz)}</td><td><b>${q.pct}%</b><br><span class="hint">${esc(q.score)}${q.timeUp?", time ran out":""}</span></td><td><details><summary class="font-bold text-violetink">Show</summary><ol class="mt-2 grid gap-1 text-[14px]">${esc(q.answers).split(" | ").map(a=>`<li>${a}</li>`).join("")}</ol></details></td></tr>`).join("")}</tbody></table></div>${qz.length>300?`<p class="hint mt-3">Showing the newest 300. The Sheet has all ${qz.length}.</p>`:""}</section>` : tEmpty("No quiz results yet.");
+const tNews = () => `<form data-tf="post" class="card grid gap-3"><h2 class="h3">Post an announcement</h2><div class="grid gap-3 sm:grid-cols-2">${tf("title","Title","",'maxlength="120"')}<label class="field"><span class="lab">For</span><select class="input" name="batch"><option value="">Everyone</option>${T_.batches.map(b=>`<option>${esc(b.name)}</option>`).join("")}</select></label></div><label class="field"><span class="lab">Message</span><textarea class="input" name="text" rows="3" maxlength="1500"></textarea></label><button class="btn justify-self-start">Post announcement</button></form>`
+  + T_.messages.map(m=>`<article class="card flex flex-wrap items-start justify-between gap-3"><div class="max-w-[70ch]"><h3 class="h3">${esc(m.title)} ${m.show?"":'<span class="tag grey">Hidden</span>'}</h3><p class="hint">${niceDate(m.date)} · ${esc(m.batch||"Everyone")}</p><p class="mt-2 whitespace-pre-wrap">${esc(m.text)}</p></div><span class="flex gap-2"><button class="btn sm ghost" data-act="tShow" data-id="${esc(m.id)}" data-show="${m.show?"":1}">${m.show?"Hide":"Show"}</button><button class="btn sm ghost" data-act="tDel" data-id="${esc(m.id)}">Delete</button></span></article>`).join("");
+const tDates = () => `<form data-tf="deadlines" class="card grid gap-4"><h2 class="h3">Assignment deadlines</h2><p class="text-muted">Students see these dates on their assignment cards. Leave a date empty for "To be announced".</p><div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${ASSIGNMENTS.map(a=>tf("d"+a.n,`${a.n}. ${a.title}`,T_.deadlines[a.n]||"",'type="date"')).join("")}</div><button class="btn justify-self-start">Save deadlines</button></form>`;
+const tBatches = () => `<div class="grid gap-4 md:grid-cols-2">${T_.batches.map(b=>`<form data-tf="batch" class="card grid gap-3"><h2 class="h3">${esc(b.name)}</h2><input type="hidden" name="name" value="${esc(b.name)}">${tf("code","Class code (empty = registration closed)",b.code,'maxlength="20"')}<p class="hint">${T_.students.filter(s=>s.batch===b.name).length} students</p><button class="btn sm justify-self-start">Save code</button></form>`).join("")}<form data-tf="batch" class="card grid gap-3"><h2 class="h3">Add a batch</h2>${tf("name","Batch name","",'maxlength="60" placeholder="Batch 2"')}${tf("code","Class code","",'maxlength="20" placeholder="DESIGN-2027"')}<button class="btn sm justify-self-start">Add batch</button></form></div>`;
+$("#teach").addEventListener("submit", async e => {
+  e.preventDefault(); const f=e.target, b=$("button:not([type])",f);
+  if(f.id==="tForm"){ const k=$("#tK").value.trim(); if(!k) return fieldErrors({tK:"Type your teacher key."}); session.set("gdsh-teacher",k); b.disabled=true; b.textContent="Opening"; const ok=await tCall(); if(!ok && tKey()){ session.del("gdsh-teacher"); renderTeach("We couldn't reach the class record. Check your internet connection and try again."); } return; }
+  const v=Object.fromEntries(new FormData(f)), w=f.dataset.tf; b.disabled=true;
+  if(w==="deadlines"){ const dates={}; ASSIGNMENTS.forEach(a=>dates[a.n]=v["d"+a.n]); await tCall({what:w,dates},"Deadlines saved"); }
+  else { if(w==="student") tOpen=null; await tCall({...v,what:w,id:f.dataset.id},{student:"Student saved",grade:"Grade saved",post:"Announcement posted",batch:"Batch saved"}[w]); }
+  b.disabled=false;
+});
+$("#teach").addEventListener("change", e => { if(e.target.id==="tB"){ tBatch=e.target.value; drawTeach(); } });
+const TEACH_ACT = {
+  tTab(el){ tTab=el.dataset.t; drawTeach(); }, tRefresh(){ tCall({},"Up to date"); }, tOut(){ session.del("gdsh-teacher"); T_=null; renderTeach(); },
+  tApprove(el){ const id=el.dataset.id; el.disabled=true; tCall({what:"approve",ids:id?[id]:T_.students.filter(s=>tIn(s)&&s.status==="Pending").map(s=>s.id)},"Approved"); },
+  tDecline(el){ if(confirm(`Decline ${el.dataset.name}? Their registration is removed from the Sheet.`)) tCall({what:"decline",id:el.dataset.id},"Registration removed"); },
+  tEdit(el){ tOpen = tOpen===el.dataset.id ? null : el.dataset.id; drawTeach(); },
+  tShow(el){ tCall({what:"showMessage",id:el.dataset.id,show:!!el.dataset.show},"Saved"); }, tDel(el){ if(confirm("Delete this announcement?")) tCall({what:"deleteMessage",id:el.dataset.id},"Deleted"); }
+};
+
 /* ================= ACTIONS (every button with data-act) ================= */
 const ACT = {
   skip(_,e){ e.preventDefault(); $("#main").focus(); $("#main").scrollIntoView(); },
   menu(){ const o=$("#nav").classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded",o); $("#menuBtn").innerHTML=ic(o?"fa-xmark":"fa-bars"); closePop(); },
-  profile(){ const p=$("#pop"), show=p.hidden; closeMenu(); p.hidden=!show; $("#avatar").setAttribute("aria-expanded",show); p.innerHTML=`<p class="font-display text-[19px] font-bold">${esc(student.name)}</p><p class="break-all text-[15px]">${esc(student.email)}</p><p class="text-[15px]">${esc(student.batch)}</p><p class="hint my-3">These details are temporary and clear when this tab closes. Your progress stays on this device.</p><button class="btn sm ghost w-full" data-act="signOut">Switch student</button>`; },
-  signOut(){ if(Object.values(quiz).some(q=>q.phase==="running") && !confirm("A quiz is still running. Leave and lose this attempt?")) return; for(const k in quiz) quiz[k].phase="idle"; session.del("gdsh-student"); history.replaceState(null,"",location.pathname+location.search); location.reload(); },
+  profile(){ const p=$("#pop"), show=p.hidden; closeMenu(); p.hidden=!show; $("#avatar").setAttribute("aria-expanded",show); p.innerHTML=`<p class="font-display text-[19px] font-bold">${esc(student.name)}</p><p class="break-all text-[15px]">${esc(student.email)}</p><p class="text-[15px]">${esc(student.batch)}</p><p class="hint my-3">${live()?`Student ID: <b>${esc(student.id)}</b>`:"These details are temporary and clear when this tab closes. Your progress stays on this device."}</p><button class="btn sm ghost w-full" data-act="signOut">Sign out</button>`; },
+async signOut(){ if(Object.values(quiz).some(q=>q.phase==="running") && !confirm("A quiz is still running. Leave and lose this attempt?")) return; for(const k in quiz) quiz[k].phase="idle"; if(syncT) await pushSync(); leave(); },
   session(el){ const n=+el.dataset.n, prev=openSession; openSession = prev===n?null:n; openTab="overview"; if(prev&&prev!==n) redrawSession(prev); redrawSession(n,`#s${n} .session-head`); history.replaceState(null,"",openSession?`#curriculum/${n}`:"#curriculum"); if(openSession) $("#s"+n).scrollIntoView({block:"start"}); },
   tab(el){ openTab=el.dataset.t; const n=+el.dataset.n; redrawSession(n,`#t${n}-${openTab}`); history.replaceState(null,"",`#curriculum/${n}/${openTab}`); const b=$("#sb"+n); if(b.getBoundingClientRect().top<60) b.scrollIntoView({block:"start",behavior:"auto"}); },
   tabTo(el){ const n=+el.dataset.n; openTab=el.dataset.t; ACT.tab(el); },
@@ -1882,11 +2208,12 @@ const ACT = {
   guideDialog(){ $("#dlgSel").innerHTML=`<optgroup label="Study guides"><option value="all">All ${GUIDES.length} study guides</option>${GUIDES.map((g,i)=>`<option value="${i}" ${i?"":"selected"}>${i+1}. ${g.title}</option>`).join("")}</optgroup><optgroup label="Session quick guides">${SESSIONS.map(s=>`<option value="s${s.n}">Session ${s.n}: ${s.title}</option>`).join("")}</optgroup>`; $("#dlg").showModal(); },
   closeDlg(){ $("#dlg").close(); },
   printDlg(){ const v=$("#dlgSel").value; $("#dlg").close(); if(v[0]==="s") return ACT.printQuick({dataset:{n:v.slice(1)}}); v==="all" ? printDoc("Complete Study Guide",GUIDES.map((g,i)=>`<div class="${i?"pb":""}"><h1>${i+1}. ${g.title}</h1>${guideHTML(g)}</div>`).join("")) : printDoc("Study Guide: "+GUIDES[v].title,guideHTML(GUIDES[v])); },
-  wipe(){ if(!confirm("Delete all of your saved progress on this device? This can't be undone.")) return; local.del(progKey()); loadProg(); renderProgress(); toast("Your progress has been reset."); }
+  wipe(){ if(!confirm("Delete all of your saved progress? This can't be undone.")) return; local.del(progKey()); loadProg(); saveProg(); renderProgress(); toast("Your progress has been reset."); }
 };
 function toggleLesson(n,on){ const before=badges().filter(b=>b[4]).map(b=>b[0]); if(on) prog.lessons[n]=today(); else delete prog.lessons[n]; saveProg(); const nu=badges().find(b=>b[4]&&!before.includes(b[0])); toast(nu?`Badge earned: ${nu[0]}!`:on?`Session ${n} completed. Nice work!`:`Session ${n} marked as pending.`); }
 function focusSubmit(n){ $("#fTask").value=n; $("#submitBox").scrollIntoView({block:"start"}); $("#fTitle").focus({preventScroll:true}); }
 
+Object.assign(ACT, GATE_ACT, TEACH_ACT);
 document.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]"); if(el){ ACT[el.dataset.act](el,e); return; }
   if(!e.target.closest("#pop")) closePop();
@@ -1909,7 +2236,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("submit",e=>{
   if(e.target.id==="quizForm"){ e.preventDefault(); const left=QUIZZES[quizId].questions.length-answeredN(); if(left && !confirm(`You have ${left} unanswered question${left===1?"":"s"}. Submit anyway?`)) return; finish(quizId,false); }
-  const n=+e.target.dataset?.check; if(n){ e.preventDefault(); const s=SESSIONS.find(x=>x.n===n), st=checkState[n]; if(Object.keys(st.ans).length<s.check.length) return toast("Answer all three questions first."); st.done=true; const score=s.check.filter((q,i)=>st.ans[i]===q[1][0]).length; prog.checks[n]=Math.max(score,prog.checks[n]??0); saveProg(); redrawSession(n,`#panel${n} [data-act=retryCheck]`); $("#panel"+n).scrollIntoView({block:"start"}); }
+  const n=+e.target.dataset?.check; if(n){ e.preventDefault(); const s=SESSIONS.find(x=>x.n===n), st=checkState[n]; if(Object.keys(st.ans).length<s.check.length) return toast("Answer all three questions first."); st.done=true; const score=s.check.filter((q,i)=>st.ans[i]===q[1][0]).length; prog.checks[n]=Math.max(score,prog.checks[n]??0); saveProg(); sendQuiz(`Session ${n} check`,score,s.check.length,false,s.check.map((q,i)=>`${i+1}. ${st.ans[i]} [${st.ans[i]===q[1][0]?"correct":"wrong"}]`).join(" | ")); redrawSession(n,`#panel${n} [data-act=retryCheck]`); $("#panel"+n).scrollIntoView({block:"start"}); }
 });
 document.addEventListener("toggle",e=>{ const n=e.target.dataset?.task; if(n){ if(e.target.open) openTask=+n; else if(openTask===+n) openTask=null; } },true);
 document.addEventListener("keydown",e=>{
