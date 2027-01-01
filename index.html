@@ -260,8 +260,10 @@
   .chev{transition:transform .3s}.open>.session-head .chev,details[open]>summary .chev{transform:rotate(180deg)}
   @media (max-width:700px){.session-head{grid-template-columns:76px minmax(0,1fr) auto}.session-head .mid{padding:14px}.session-head .end{padding-right:14px}.session-head .end .tag span{display:none}}
   .session-body{border-top:2px solid var(--lav);animation:page .35s ease}
-  .tabs{display:flex;gap:6px;overflow-x:auto;padding:14px clamp(14px,2.6vw,30px) 0;scrollbar-width:thin}
-  .tab{flex:none;border:0;background:none;padding:10px 15px;border-radius:12px;font-weight:700;font-size:15px;color:var(--muted);min-height:44px}
+  .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:14px clamp(12px,2vw,24px) 0}
+  .tab{flex:1 0 auto;border:0;background:none;padding:9px 9px;border-radius:12px;font-weight:700;font-size:14.5px;line-height:1.2;color:var(--muted);min-height:44px;white-space:nowrap}
+  .tab i{margin-right:6px!important;font-size:11px!important}
+  @media (max-width:700px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tab{white-space:normal;padding:8px 5px;font-size:14px;background:#f8f6ff}}
   .tab:hover{background:var(--lav)}
   .tab[aria-selected=true]{background:var(--navy);color:#fff}
   .panel{padding:clamp(18px,2.8vw,32px)}
@@ -1428,7 +1430,6 @@ function route(){
   closeMenu(); closePop();
   document.title = (page==="home" ? "" : (page==="instructor" ? "Instructor" : PAGES.find(p=>p[0]===page)[1]) + " • ") + "Graphic Design Studio Hub";
   const target = page==="curriculum" && a ? $("#s"+a) : null;
-  showTab();
   if(target) target.scrollIntoView({block:"start",behavior:"auto"}); else window.scrollTo({top:0,behavior:"auto"});
   if(!firstRoute) (target ? $(".session-head",target) : $("#p-"+page+" h1"))?.focus({preventScroll:true});
   firstRoute = false;
@@ -1658,8 +1659,7 @@ function sessionBody(s){
       ${s.n<SESSIONS.length?`<a class="btn ghost sm:ml-auto" href="#curriculum/${s.n+1}">Session ${s.n+1}${ic("fa-arrow-right")}</a>`:""}</div></div>`;
 }
 /* Redraw one card so that the rest of the page keeps its scroll position. */
-function redrawSession(n, focusSel){ const el=$("#s"+n); if(!el) return; el.outerHTML = sessionCard(SESSIONS.find(s=>s.n===n)); if(focusSel) $(focusSel)?.focus({preventScroll:true});  showTab(); }
-function showTab(){ const t=$(".tab[aria-selected=true]"); if(t) t.parentNode.scrollLeft=t.offsetLeft-t.parentNode.offsetLeft-60; }
+function redrawSession(n, focusSel){ const el=$("#s"+n); if(!el) return; el.outerHTML = sessionCard(SESSIONS.find(s=>s.n===n)); if(focusSel) $(focusSel)?.focus({preventScroll:true}); }
 
 /* ---------- Sample artwork: every example picture is drawn here as SVG ---------- */
 const PIC = {
