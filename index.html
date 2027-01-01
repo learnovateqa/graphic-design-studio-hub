@@ -260,12 +260,19 @@
   .chev{transition:transform .3s}.open>.session-head .chev,details[open]>summary .chev{transform:rotate(180deg)}
   @media (max-width:700px){.session-head{grid-template-columns:76px minmax(0,1fr) auto}.session-head .mid{padding:14px}.session-head .end{padding-right:14px}.session-head .end .tag span{display:none}}
   .session-body{border-top:2px solid var(--lav);animation:page .35s ease}
-  .tabs{display:flex;flex-wrap:wrap;gap:4px;padding:14px clamp(12px,2vw,24px) 0}
-  .tab{flex:1 0 auto;border:0;background:none;padding:9px 9px;border-radius:12px;font-weight:700;font-size:14.5px;line-height:1.2;color:var(--muted);min-height:44px;white-space:nowrap}
-  .tab i{margin-right:6px!important;font-size:11px!important}
-  @media (max-width:700px){.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tab{white-space:normal;padding:8px 5px;font-size:14px;background:#f8f6ff}}
-  .tab:hover{background:var(--lav)}
-  .tab[aria-selected=true]{background:var(--navy);color:#fff}
+  .tabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;padding:16px clamp(12px,2vw,24px) 0}
+  .tab{position:relative;display:grid;justify-items:center;align-content:start;gap:9px;border:0;background:none;padding:12px 5px 13px;border-radius:20px;font-weight:700;font-size:14px;line-height:1.2;color:var(--navy);text-align:center;transition:background .25s,transform .25s}
+  .tab-ic{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:var(--r);background:var(--tc);color:var(--navy);font-size:19px;transition:border-radius .45s cubic-bezier(.3,1.5,.5,1),transform .45s cubic-bezier(.3,1.5,.5,1),background .25s}
+  .tab-lk{position:absolute;right:-6px;bottom:-5px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font-size:9px;box-shadow:0 0 0 2.5px #fff}
+  .tab:hover{background:color-mix(in srgb,var(--tc) 24%,#fff)}
+  .tab:hover .tab-ic{transform:rotate(-9deg) scale(1.08);border-radius:50%}
+  .tab[aria-selected=true]{background:var(--tc);transform:translateY(-3px);box-shadow:0 14px 22px -14px var(--navy)}
+  .tab[aria-selected=true]::after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:16px;border-radius:0 0 5px;background:var(--tc);transform:translateX(-50%) rotate(45deg)}
+  .tab[aria-selected=true] .tab-ic{background:var(--navy);color:#fff;animation:tabPop .5s cubic-bezier(.3,1.6,.5,1)}
+  .tab[aria-selected=true] .tab-lk{background:#fff;color:var(--navy);box-shadow:none}
+  @keyframes tabPop{from{transform:scale(.6) rotate(-40deg)}}
+  @media (max-width:980px){.tabs{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:12px}}
+  @media (max-width:560px){.tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
   .panel{padding:clamp(18px,2.8vw,32px)}
   .part{display:grid;gap:12px}
   .part>h3{font-size:21px}
@@ -1606,7 +1613,8 @@ function renderHome(){
 
 /* ================= CURRICULUM ================= */
 const SCHEDULE = [["Review and warm-up",15,P.gold],["Instructor-led lesson",30,"#A996FF"],["Guided practical activity",35,"#FF8FC4"],["Independent exercise",25,P.turq],["Presentation and feedback",10,"#FFDD98"],["Recap and assignment briefing",5,"#C9BCFF"]];
-const TABS = [["overview","Overview"],["slides","Quick slides"],["guide","Quick guide"],["notes","Study notes"],["practice","Class and practice"],["home","Do at home"],["samples","Sample projects"],["assignment","Assignment"],["check","Knowledge check"]];
+/* Lesson tabs: id, label, icon, colour, and the corner radii that give each tile its own shape. */
+const TABS = [["overview","Overview","fa-compass","#FFC857","50%"],["slides","Quick slides","fa-display","#FF8FC4","50% 50% 10px 10px"],["guide","Quick guide","fa-bolt","#38D9E6","10px 50% 50% 50%"],["notes","Study notes","fa-book-open","#A996FF","50% 8px 50% 8px"],["practice","Class and practice","fa-pen-ruler","#FF9A76","14px"],["home","Do at home","fa-house-laptop","#6FDCAE","50% 50% 50% 10px"],["samples","Sample projects","fa-images","#FFC857","8px 50% 8px 50%"],["assignment","Assignment","fa-clipboard-check","#FF8FC4","10px 10px 50% 50%"],["check","Knowledge check","fa-circle-question","#38D9E6","50% 50% 10px 50%"]];
 function renderCurriculum(){
   $("#p-curriculum").innerHTML = hero("h-violet on-dark","Course Curriculum","Twelve sessions, two hours each. Open a session to read the lesson, follow the class plan and test what you know.","curriculum",["#4527c4",P.violet,P.pink,P.gold,"#cfc4ff"],
     `<div class="w-full max-w-[420px]"><div class="mb-2 flex justify-between text-[15px] font-bold"><span>${lessonsDone()} of ${SESSIONS.length} sessions completed</span></div><div class="bar" style="background:rgba(255,255,255,.25)"><i style="--w:${lessonsDone()/SESSIONS.length*100}%;--fill:var(--gold)"></i></div></div>`)
@@ -1651,7 +1659,7 @@ function sessionBody(s){
     check:()=>checkHTML(s)
   };
   return `<div class="session-body" id="sb${s.n}">
-    <div class="tabs" role="tablist" aria-label="Session ${s.n} parts">${TABS.map(t=>`<button class="tab" role="tab" id="t${s.n}-${t[0]}" data-act="tab" data-n="${s.n}" data-t="${t[0]}" aria-selected="${openTab===t[0]}" aria-controls="panel${s.n}" tabindex="${openTab===t[0]?0:-1}">${guest()&&t[0]!=="overview"?ic("fa-lock","mr-2 text-[12px]"):""}${t[1]}</button>`).join("")}</div>
+    <div class="tabs" role="tablist" aria-label="Session ${s.n} parts">${TABS.map(t=>`<button class="tab" role="tab" id="t${s.n}-${t[0]}" data-act="tab" data-n="${s.n}" data-t="${t[0]}" aria-selected="${openTab===t[0]}" aria-controls="panel${s.n}" tabindex="${openTab===t[0]?0:-1}" style="--tc:${t[3]};--r:${t[4]}"><span class="tab-ic">${ic(t[2])}${guest()&&t[0]!=="overview"?`<span class="tab-lk">${ic("fa-lock")}<span class="sr-only">Locked. </span></span>`:""}</span><span>${t[1]}</span></button>`).join("")}</div>
     <div class="panel" role="tabpanel" id="panel${s.n}" aria-labelledby="t${s.n}-${openTab}">${guest()&&openTab!=="overview"?lockBox(TABS.find(t=>t[0]===openTab)[1]+" for enrolled students",`Session ${s.n} opens when you sign in with your Student ID.`):panels[openTab]()}</div>
     <div class="flex flex-wrap gap-3 border-t-2 border-lav px-[clamp(18px,2.8vw,32px)] py-5">
       ${guest()?`<button class="btn" data-act="gateIn">${ic("fa-lock-open")}Sign in to open this lesson</button>`:`<button class="btn ${prog.lessons[s.n]?"done":""}" data-act="complete" data-n="${s.n}" aria-pressed="${!!prog.lessons[s.n]}">${ic("fa-check")}${prog.lessons[s.n]?"Completed":"Mark lesson as completed"}</button>
