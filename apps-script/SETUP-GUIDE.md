@@ -16,11 +16,12 @@ Use a computer, signed in to your own Google account.
 Your Sheet now has these tabs: Students, Batches, Submissions, Quiz results, Messages, Deadlines,
 Progress and Settings.
 
-## 2. Set your key and class code
+## 2. Set your key and batches
 
 - **Settings tab:** replace the value beside *Teacher key* with your own secret (6 characters or more).
   Use a long one, and don't share it.
-- **Batches tab:** type your batch names and give each one a class code. Students need the code to register.
+- **Batches tab:** type your batch names and the days and time of each one in *Schedule*.
+  You can also do this later in the Teacher portal.
 
 ## 3. Get the web address
 
@@ -40,14 +41,28 @@ Save (commit) the file. The website changes a minute or two later.
 
 ## 5. Try it
 
-1. Open the website, choose **Register**, and register as a test student.
-2. Look at the Students tab. The new row says *Pending*.
-3. Open **Teacher portal** at the bottom of the page, type your teacher key, and press **Approve**.
-4. Sign in with the Student ID and PIN.
+1. Open the website and press **Register** in the floating bar. Type a name, WhatsApp number and email.
+2. The website shows a Student ID and PIN. The Students tab shows a new row marked *Pending*.
+3. Open **Teacher portal** at the bottom of the page and type your teacher key.
+4. Choose the batch, session and schedule, then press **Approve**.
+5. Press the green **Send** button. WhatsApp opens with the student's sign-in details already typed.
+   Check the message, then send it.
+6. Sign in with the Student ID (or email) and PIN.
+
+## Updating from version 1
+
+1. In your Sheet, open **Extensions > Apps Script**.
+2. Delete everything, paste the new `Code.gs`, and press **Save**.
+3. Choose **Deploy > Manage deployments**, press the pencil, set *Version* to **New version**, then press **Deploy**.
+
+The web address stays the same. The script adds the Session and Schedule columns itself. In the Batches tab,
+the old class codes are removed and that column becomes Schedule. Student rows are not changed.
 
 ## Good to know
 
-- To let students in without approval, set *Approve automatically* to `Yes` in the Settings tab.
+- Visitors can look around, but lessons, assignments and quizzes stay locked until they sign in.
+  This guides visitors. It isn't strong security, because the website's code is public on GitHub.
+- If you set *Approve automatically* to `Yes` in the Settings tab, anyone who registers can open the lessons.
 - Forgotten PIN: Teacher portal > Students > Edit, then type a new PIN.
 - PINs are readable in the Students tab, as in your CNA sheet. Keep the Sheet private and share it
   only with people who should see student details.
