@@ -319,6 +319,18 @@
   @keyframes moPop{0%{transform:scale(0)}12%{transform:scale(1.18)}18%,86%{transform:scale(1)}100%{transform:scale(0)}}
   @keyframes moFade{0%{opacity:0}35%,75%{opacity:1}100%{opacity:0}}
 
+  /* ---------- class calendar ---------- */
+  .cal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+  .cal a{position:relative;display:grid;align-content:start;text-decoration:none;background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
+  .cal a:hover{transform:translateY(-5px) rotate(-1deg);box-shadow:var(--shadow-lg)}
+  .cal-h{display:flex;justify-content:space-between;padding:8px 14px;background:var(--tc);font-weight:700;font-size:14px}
+  .cal-b{padding:12px 14px 15px;display:grid;gap:3px;font-size:14px;line-height:1.3}
+  .cal-b b{font-family:var(--display);font-size:27px;line-height:1.1;letter-spacing:-.02em}
+  .cal .past{background:#efedf8;box-shadow:none}.cal .past .cal-h{background:#dcd8ec}
+  .cal .next{background:var(--navy);color:#fff;box-shadow:0 0 0 4px var(--gold),var(--shadow-lg)}
+  @media (max-width:1000px){.cal{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (max-width:680px){.cal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
   /* ---------- quiz ---------- */
   .opt{display:flex;gap:12px;align-items:flex-start;padding:12px 15px;border:2px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .15s,background .15s}
   .opt:hover{border-color:#b7a6ff}
@@ -504,7 +516,23 @@ const COURSE = {
     "Animate simple typography in After Effects.",
     "Present a portfolio and discuss design choices with confidence."
   ],
-  classSchedule: "One 2-hour class per session. Ms. Maria will confirm the day and time with each batch.",
+  classSchedule: "Classes are on Tuesday and Wednesday, 6:00 to 8:00 PM, and Saturday, 4:00 to 6:00 PM.",
+  /* One line for each session, in order: date (YYYY-MM-DD), start and end in 24-hour Qatar time.
+     To hide the dates between batches, empty the list: classDates: [] */
+  classDates: [
+    ["2027-01-06","18:00","20:00"],
+    ["2027-01-09","16:00","18:00"],
+    ["2027-01-12","18:00","20:00"],
+    ["2027-01-13","18:00","20:00"],
+    ["2027-01-16","16:00","18:00"],
+    ["2027-01-19","18:00","20:00"],
+    ["2027-01-20","18:00","20:00"],
+    ["2027-01-23","16:00","18:00"],
+    ["2027-01-26","18:00","20:00"],
+    ["2027-01-27","18:00","20:00"],
+    ["2027-01-30","16:00","18:00"],
+    ["2027-02-02","18:00","20:00"]
+  ],
   assignmentGuidelines: [
     "Finish each assignment before the deadline shown on its card.",
     "Upload your work to Google Drive or another file-sharing service and submit the link.",
@@ -1561,6 +1589,20 @@ const GATE_ACT = {
   copyId(el){ copy(el.dataset.id,"Student ID and PIN copied"); }
 };
 
+/* ================= CLASS DATES ================= */
+const t12 = t => { const [h,m]=t.split(":"); return `${h%12||12}:${m}`; };
+const DAYTONE = { Tue:"#FF8FC4", Wed:"#38D9E6", Sat:"#FFC857" };
+/* Date details for session n, or null when it has no date. Times are Qatar time. */
+function classOn(n){
+  const x=COURSE.classDates?.[n-1]; if(!x) return null; const [y,m,d]=x[0].split("-").map(Number), D=new Date(y,m-1,d), f=o=>D.toLocaleDateString("en-US",o);
+  return { day:f({weekday:"short"}), short:f({month:"short",day:"numeric"}), long:f({weekday:"long",month:"long",day:"numeric",year:"numeric"}), time:`${t12(x[1])} to ${t12(x[2])} ${+x[2].slice(0,2)>=12?"PM":"AM"}`, past:Date.now()>new Date(`${x[0]}T${x[2]}:00+03:00`) };
+}
+function calendarHTML(){
+  const list=SESSIONS.map(s=>[s,classOn(s.n)]).filter(x=>x[1]); if(!list.length) return ""; const nx=list.find(x=>!x[1].past);
+  return `<h2 class="h2 mt-14">Class schedule</h2><p class="mb-5 mt-2 text-muted">${nx?`Next class: <b class="text-navy">Session ${nx[0].n}, ${nx[1].long}, ${nx[1].time}</b>`:"All 12 classes are finished. Well done!"}</p>
+  <div class="cal">${list.map(([s,c])=>`<a href="#curriculum/${s.n}" class="${c.past?"past":nx&&nx[0]===s?"next":""}" style="--tc:${DAYTONE[c.day]||"#A996FF"}"><span class="cal-h text-navy"><span>${c.day}</span><span>${c.past?ic("fa-check")+'<span class="sr-only">Finished</span>':nx&&nx[0]===s?"Next":"Session "+s.n}</span></span><span class="cal-b"><b>${c.short}</b><span>${c.time}</span><span class="font-bold">${s.n}. ${s.title}</span></span></a>`).join("")}</div>`;
+}
+
 /* ================= HOME ================= */
 function announcements(){
   const tone = ["pink","turq","gold"];
@@ -1597,7 +1639,7 @@ function renderHome(){
   <h2 class="h2 mt-14 mb-5">Where to next?</h2>
   <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${quick.map(q=>`<a class="quick" href="#${q[0]}"><span class="chip-ic ${q[4]}">${ic(q[3])}</span><span><strong>${q[1]}</strong><span class="text-[15px] text-muted">${q[2]}</span></span></a>`).join("")}</div>
 
-  ${classCard()}<h2 class="h2 mt-14 mb-5">Announcements</h2>${announcements()}
+  ${classCard()}${calendarHTML()}<h2 class="h2 mt-14 mb-5">Announcements</h2>${announcements()}
 
   <div class="mt-14 grid overflow-hidden rounded-[28px] bg-white lg:grid-cols-[1.4fr_1fr]" style="box-shadow:var(--shadow)">
     <div class="grid content-center justify-items-start gap-4 p-7 sm:p-11">
@@ -1625,7 +1667,7 @@ function sessionCard(s){
   return `<article class="session ${open?"open":""}" id="s${s.n}">
     <button class="session-head" data-act="session" data-n="${s.n}" aria-expanded="${open}" ${open?`aria-controls="sb${s.n}"`:""}>
       <span class="thumb">${thumb(s.n)}</span>
-      <span class="mid"><span class="text-[14px] font-bold text-violetink">Session ${s.n} · ${s.app}</span><span class="font-display text-[19px] font-bold leading-tight sm:text-[22px]">${s.title}</span><span class="hidden text-[15px] text-muted sm:block">${s.topics.split("|").slice(0,5).join(", ")}</span></span>
+      <span class="mid"><span class="text-[14px] font-bold text-violetink">Session ${s.n} · ${s.app}</span><span class="font-display text-[19px] font-bold leading-tight sm:text-[22px]">${s.title}</span><span class="hidden text-[15px] text-muted sm:block">${s.topics.split("|").slice(0,5).join(", ")}</span>${classOn(s.n)?`<span class="flex items-center gap-2 text-[15px] font-bold">${ic("fa-calendar-day","text-pink")}<span>${classOn(s.n).day}, ${classOn(s.n).short}, ${classOn(s.n).time}</span></span>`:""}</span>
       <span class="end">${done?`<span class="tag green">${ic("fa-check")}<span>Completed</span></span>`:guest()?`<span class="tag gold">${ic("fa-lock")}<span>Preview</span></span>`:""}${ic("fa-chevron-down","chev")}</span>
     </button>${open?sessionBody(s):""}</article>`;
 }
@@ -2102,7 +2144,7 @@ function renderInstructor(){
   + `<h2 class="h2 mb-5">Announcements</h2>${announcements()}
   <div class="mt-10 gap-5 lg:columns-2 [&>*]:mb-5 [&>*]:break-inside-avoid">${block("Learning objectives","fa-bullseye",ul(COURSE.objectives))}
     ${block("Course structure","fa-sitemap",`<table class="t"><thead><tr><th>Sessions</th><th>Focus</th></tr></thead><tbody>${phases.map(p=>`<tr><td class="whitespace-nowrap"><b>${p[0]}</b></td><td>${p[1]}</td></tr>`).join("")}</tbody></table>`)}
-    ${block("Class schedule","fa-calendar-days",`<p class="mb-3">${COURSE.classSchedule}</p><table class="t"><tbody>${SCHEDULE.map(x=>`<tr><td>${x[0]}</td><td class="whitespace-nowrap">${x[1]} minutes</td></tr>`).join("")}<tr><td><b>Total</b></td><td><b>120 minutes</b></td></tr></tbody></table>`)}
+    ${block("Class schedule","fa-calendar-days",`<p class="mb-3">${COURSE.classSchedule}</p>${classOn(1)?`<table class="t mb-5"><thead><tr><th>Session</th><th>Date</th><th>Time</th></tr></thead><tbody>${SESSIONS.map(s=>[s.n,classOn(s.n)]).filter(x=>x[1]).map(([n,c])=>`<tr><td><b>${n}</b></td><td>${c.day}, ${c.short}</td><td class="whitespace-nowrap">${c.time}</td></tr>`).join("")}</tbody></table><h3 class="mb-1 text-[17px]">In every class</h3>`:""}<table class="t"><tbody>${SCHEDULE.map(x=>`<tr><td>${x[0]}</td><td class="whitespace-nowrap">${x[1]} minutes</td></tr>`).join("")}<tr><td><b>Total</b></td><td><b>120 minutes</b></td></tr></tbody></table>`)}
     ${block("Final project requirements","fa-trophy",ul(COURSE.finalProject))}
     ${block("Assignment guidelines","fa-clipboard-check",ul(COURSE.assignmentGuidelines))}
     ${block("Assessment guidelines","fa-list-check",ul(COURSE.assessmentGuidelines))}</div>
@@ -2119,7 +2161,7 @@ const pl = (a,t="ul") => `<${t}>${a.map(x=>`<li>${x}</li>`).join("")}</${t}>`;
 const ptab = rows => `<table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>`;
 const guideHTML = g => `<p>${g.intro}</p>${ptab(g.rows)}<h2>Tips</h2>${pl(g.tips)}<h2>Test yourself</h2>${pl(g.review.map(r=>r+"<br><br><br>"),"ol")}`;
 const taskHTML = a => `${ptab([["Session",`${a.n}: ${SESSIONS.find(s=>s.n===a.n).title}`],["Deadline",deadline(a).text],["Estimated time",a.time],["Required software",a.software],["Expected output",a.output],["Submission format",a.format]])}<h2>Learning objectives</h2>${pl(a.objectives)}<h2>Instructions</h2>${pl(a.steps,"ol")}`;
-const lessonHTML = s => `<p>${s.intro}</p><h2>Learning objectives</h2>${pl(s.objectives)}<h2>Study notes</h2>${s.notes.map(n=>`<h3>${n[0]}</h3><p>${n[1]}</p>${n[2]?pl(n[2]):""}`).join("")}<h2>Key concepts</h2>${ptab(s.concepts)}<h2>Class schedule (120 minutes)</h2>${ptab(SCHEDULE.map(x=>[x[0],x[1]+" minutes"]))}<h2>Instructor demonstration</h2>${pl(s.demo,"ol")}<h2>Guided practical activity</h2>${pl(s.guided,"ol")}<h2>Independent exercise</h2>${pl(s.exercise,"ol")}<h2>Expected deliverable</h2><p>${s.deliverable}</p><h2>Assignment ${s.n}: ${ASSIGNMENTS.find(a=>a.n===s.n).title}</h2>${pl(ASSIGNMENTS.find(a=>a.n===s.n).steps,"ol")}<h2>Learning resources</h2>${pl(s.resources.map(r=>r[0]+": "+r[1]))}`;
+const lessonHTML = s => `${classOn(s.n)?`<p><b>Class:</b> ${classOn(s.n).long}, ${classOn(s.n).time}</p>`:""}<p>${s.intro}</p><h2>Learning objectives</h2>${pl(s.objectives)}<h2>Study notes</h2>${s.notes.map(n=>`<h3>${n[0]}</h3><p>${n[1]}</p>${n[2]?pl(n[2]):""}`).join("")}<h2>Key concepts</h2>${ptab(s.concepts)}<h2>Class schedule (120 minutes)</h2>${ptab(SCHEDULE.map(x=>[x[0],x[1]+" minutes"]))}<h2>Instructor demonstration</h2>${pl(s.demo,"ol")}<h2>Guided practical activity</h2>${pl(s.guided,"ol")}<h2>Independent exercise</h2>${pl(s.exercise,"ol")}<h2>Expected deliverable</h2><p>${s.deliverable}</p><h2>Assignment ${s.n}: ${ASSIGNMENTS.find(a=>a.n===s.n).title}</h2>${pl(ASSIGNMENTS.find(a=>a.n===s.n).steps,"ol")}<h2>Learning resources</h2>${pl(s.resources.map(r=>r[0]+": "+r[1]))}`;
 
 /* ================= TEACHER PORTAL =================
    Everything here comes from the Google Sheet and needs the teacher key, which the Apps Script
